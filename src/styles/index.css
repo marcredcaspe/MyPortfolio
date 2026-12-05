@@ -1,0 +1,484 @@
+@import "tailwindcss";
+
+/* Dark mode follows the .dark class on <html> (dark is the default). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------------- */
+/* Tokens — see design-system/MASTER.md                                       */
+/* ------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+  --bg: #fbf7f7;
+  --fg: #17141a;
+  --muted: #57535e;
+  --subtle: rgb(23 20 26 / 0.05);
+  --pill: rgb(225 29 72 / 0.1);
+  --line: rgb(23 20 26 / 0.1);
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-strong: rgb(255 255 255 / 0.9);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 12px 32px -16px rgb(127 29 29 / 0.22);
+  --accent: #e11d48;
+  --accent-text: #be123c;
+  --ring: #be123c;
+  --danger: #b91c1c;
+  --success: #15803d;
+  --warning: #a16207;
+  --grad-button: linear-gradient(135deg, #e11d48 0%, #be123c 55%, #881337 100%);
+  --grad-text: linear-gradient(120deg, #e11d48 0%, #be123c 50%, #9f1239 100%);
+  --mesh-1: #fb7185;
+  --mesh-2: #fca5a5;
+  --mesh-3: #fda4af;
+  --mesh-opacity: 0.3;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0a0a0c;
+  --fg: #f5f5f6;
+  --muted: #a8a8b3;
+  --subtle: rgb(255 255 255 / 0.04);
+  --pill: rgb(255 255 255 / 0.08);
+  --line: rgb(255 255 255 / 0.09);
+  --glass: rgb(20 18 23 / 0.7);
+  --glass-strong: rgb(20 18 23 / 0.88);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -24px rgb(0 0 0 / 0.75);
+  --accent: #e11d48;
+  --accent-text: #ff6b7a;
+  --ring: #ff6b7a;
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #facc15;
+  --grad-text: linear-gradient(120deg, #ff8a94 0%, #ff4d5e 45%, #e11d48 100%);
+  --mesh-1: #e11d48;
+  --mesh-2: #991b1b;
+  --mesh-3: #7f1d1d;
+  --mesh-opacity: 0.24;
+}
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-pill: var(--pill);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* ------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--bg);
+  }
+  body {
+    min-height: 100dvh;
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: rgb(225 29 72 / 0.35);
+  }
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Utilities                                                                  */
+/* ------------------------------------------------------------------------- */
+
+@utility glass {
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+@utility text-gradient {
+  background-image: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-accent {
+  background-image: var(--grad-button);
+}
+
+/* Without backdrop-filter, glass falls back to the stronger tint so contrast still holds. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--glass-strong);
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Components                                                                 */
+/* ------------------------------------------------------------------------- */
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 9999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      transform 200ms var(--ease-out-expo),
+      box-shadow 200ms var(--ease-out-expo),
+      background-color 200ms,
+      border-color 200ms,
+      color 200ms,
+      opacity 200ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background-image: var(--grad-button);
+    color: #fff;
+    box-shadow: 0 10px 30px -12px rgb(225 29 72 / 0.6);
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 14px 36px -12px rgb(225 29 72 / 0.8);
+  }
+  .btn-glass {
+    background-color: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--fg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .btn-glass:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+  .btn-ghost {
+    color: var(--fg);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--pill);
+  }
+  .btn-danger {
+    background-color: var(--danger);
+    color: #fff;
+  }
+  .dark .btn-danger {
+    background-color: #b91c1c;
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  @media (pointer: coarse) {
+    .btn-sm {
+      min-height: 2.75rem;
+    }
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background-color: var(--subtle);
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--fg);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .link {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--accent-text) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 200ms;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Cards that respond to hover lift slightly (only on devices that can hover). */
+  .lift {
+    transition:
+      transform 300ms var(--ease-out-expo),
+      border-color 300ms,
+      box-shadow 300ms;
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in oklab, var(--accent) 35%, var(--glass-border));
+    }
+  }
+
+  /* Pointer-following glow on cards (pointer position comes from useSpotlight in PortfolioView). */
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 400ms;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--accent) 16%, transparent),
+      transparent 65%
+    );
+  }
+  @media (hover: hover) {
+    .spotlight:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Section heading icon tile: red glow plus a light sweep every few seconds. */
+  .section-icon {
+    overflow: hidden;
+    box-shadow:
+      0 6px 18px -6px color-mix(in oklab, var(--accent) 80%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  .section-icon::after {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%);
+    transform: translateX(-120%);
+    animation: icon-sheen 5.5s var(--ease-out-expo) 1.2s infinite;
+  }
+
+  /* Form controls used by the editor. */
+  .field {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--line);
+    background-color: var(--subtle);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--fg);
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .field::placeholder {
+    color: color-mix(in oklab, var(--muted) 80%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Background mesh                                                            */
+/* ------------------------------------------------------------------------- */
+
+.mesh-blob {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: var(--mesh-opacity);
+  will-change: transform;
+  animation: mesh-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes mesh-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, -4%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-4%, 5%, 0) scale(0.96);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ring-spin {
+  animation: spin-slow 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesh-blob,
+  .ring-spin {
+    animation: none;
+  }
+}
+
+/* Editor: anchors land below the editor bar + navbar. */
+.editor-mode [id] {
+  scroll-margin-top: 9.5rem;
+}
+
+/* Dot-grid texture (editorial accent, inspired by Bryl Lim's site). */
+.dots {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--fg) 22%, transparent) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+}
+
+/* Infinite tech strip. The list is rendered twice; moving -50% loops seamlessly. */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Large screens use the floating side menu (no top bar), so anchors can sit higher. */
+[id] {
+  scroll-margin-top: 6rem;
+}
+@media (min-width: 1400px) {
+  [id] {
+    scroll-margin-top: 2rem;
+  }
+  .editor-mode [id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+/* Scattered IT symbols drift gently up and down. */
+@keyframes tech-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+.tech-float {
+  animation: tech-float 10s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tech-float {
+    animation: none;
+  }
+}
+
+@keyframes icon-sheen {
+  0% {
+    transform: translateX(-120%);
+  }
+  22%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-icon::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Unlayered so it beats the glass utility's shadow. */
+@media (hover: hover) {
+  .spotlight:hover {
+    box-shadow:
+      var(--glass-shadow),
+      0 18px 50px -24px color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+}

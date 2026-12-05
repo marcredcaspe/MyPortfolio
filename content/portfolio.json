@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "site": {
+    "title": "Marc Red M. Caspe | IT Portfolio",
+    "description": "[One-sentence summary for search engines and link previews: who you are and what you build]",
+    "ogImage": "og.png"
+  },
+  "profile": {
+    "name": "Marc Red Caspe",
+    "headline": "IT Student & Aspiring IT Professional",
+    "intro": "I'm an {{school:IT student}} who builds {{web:web apps}}, {{mobile:mobile apps}} and {{ml:machine-learning}} projects.",
+    "status": "",
+    "location": "Butuan, Philippines",
+    "avatar": "media/profile.webp",
+    "about": "I am Marc Red Caspe, a 4th year IT student at Caraga State University (CSU). During my 4 years of experience in CSU, I am able to accumulate ample knowledge in web development, mobile app development, machine learning, networking and cybersecurity.\n\nI am currently honing my skills in the basics of cybersecurity as well as developing web apps to add to my projects.",
+    "resumeUrl": ""
+  },
+  "contact": {
+    "message": "Want to get in touch? Send me a message and I'll get back to you.",
+    "email": "marcredcaspe@gmail.com",
+    "phone": "",
+    "socials": [
+      {
+        "id": "social-github",
+        "platform": "github",
+        "label": "GitHub",
+        "url": "https://github.com/marcredcaspe",
+        "visible": true
+      },
+      {
+        "id": "social-linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "www.linkedin.com/in/marc-red-caspe-9926a92b5",
+        "visible": true
+      },
+      {
+        "id": "social-facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/marc.red.caspe/",
+        "visible": true
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "about",
+      "title": "About",
+      "visible": true,
+      "type": "about"
+    },
+    {
+      "id": "projects",
+      "title": "Projects",
+      "visible": true,
+      "type": "projects",
+      "items": [
+        {
+          "id": "project-t0tyji",
+          "visible": true,
+          "title": "Hollow Pines",
+          "description": "A first-person survival horror game that runs in the browser. You follow the trail through five areas (trailhead → ranger station → Blackwater Lake camp → old sawmill → chapel clearing), piece together what happened from notes, power the radio tower, call for rescue and survive until the helicopter arrives.",
+          "role": "Tech Lead and Developer",
+          "tech": [
+            "JavaScript",
+            "Three.js",
+            "Web Audio API",
+            "Vite",
+            "PWA with a service worker",
+            "Capacitor",
+            "Electron"
+          ],
+          "video": {
+            "kind": "file",
+            "src": "media/hollow-pines-gameplay-mxaqk29x.mp4"
+          },
+          "poster": "media/hollow-pines-poster-mxaqjfzy.png",
+          "repoUrl": "https://github.com/marcredcaspe/Game-Development-Project.git",
+          "demoUrl": "",
+          "date": "2026-12",
+          "featured": false
+        },
+        {
+          "id": "project-ccisense",
+          "visible": true,
+          "title": "CCISense Research Similarity Engine",
+          "description": "[Draft] Research similarity engine using TF-IDF + SBERT. Add a real description in the editor.",
+          "role": "[Your role]",
+          "tech": [
+            "Python",
+            "Django",
+            "Django REST Framework",
+            "scikit-learn",
+            "Sentence-Transformers (SBERT)",
+            "spaCy",
+            "React",
+            "MySQL"
+          ],
+          "video": null,
+          "poster": "",
+          "repoUrl": "",
+          "demoUrl": "",
+          "date": "",
+          "featured": false
+        },
+        {
+          "id": "project-phishguard",
+          "visible": true,
+          "title": "PhishGuard",
+          "description": "[Draft] Machine-learning phishing email detector. Add a real description in the editor.",
+          "role": "[Your role]",
+          "tech": [
+            "[Tech 1]",
+            "[Tech 2]",
+            "[Tech 3]"
+          ],
+          "video": null,
+          "poster": "",
+          "repoUrl": "",
+          "demoUrl": "",
+          "date": "",
+          "featured": false
+        },
+        {
+          "id": "project-django-sms",
+          "visible": true,
+          "title": "Django SMS Web App",
+          "description": "[Draft] Django web app for sending SMS. Add a real description in the editor.",
+          "role": "[Your role]",
+          "tech": [
+            "[Tech 1]",
+            "[Tech 2]",
+            "[Tech 3]"
+          ],
+          "video": null,
+          "poster": "",
+          "repoUrl": "",
+          "demoUrl": "",
+          "date": "",
+          "featured": false
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "visible": true,
+      "type": "skills",
+      "items": [
+        {
+          "id": "skill-ba03m3",
+          "visible": true,
+          "name": "JavaScript",
+          "category": "Programming Languages",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-oxl83h",
+          "visible": true,
+          "name": "Java",
+          "category": "Programming Languages",
+          "proficiency": "Beginner"
+        },
+        {
+          "id": "skill-c1s4y3",
+          "visible": true,
+          "name": "Python",
+          "category": "Programming Languages",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-1-1",
+          "visible": true,
+          "name": "CSS",
+          "category": "Programming Languages",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-1-2",
+          "visible": true,
+          "name": "HTML",
+          "category": "Programming Languages",
+          "proficiency": "Advanced"
+        },
+        {
+          "id": "skill-1-3",
+          "visible": true,
+          "name": "C",
+          "category": "Programming Languages",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-lume1r",
+          "visible": true,
+          "name": "TypeScript",
+          "category": "Programming Languages",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-4uq2km",
+          "visible": true,
+          "name": "SQL",
+          "category": "Programming Languages",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-2-1",
+          "visible": true,
+          "name": "Django",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-cghvf4",
+          "visible": true,
+          "name": "React",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-2-3",
+          "visible": true,
+          "name": "Laravel",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-t3nit7",
+          "visible": true,
+          "name": "Three.js",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-yqtfob",
+          "visible": true,
+          "name": "Tailwind CSS",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-98wdvo",
+          "visible": true,
+          "name": "FastAPI",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-wejb9n",
+          "visible": true,
+          "name": "Django REST Framework",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-tojhr5",
+          "visible": true,
+          "name": "Electron",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Beginner"
+        },
+        {
+          "id": "skill-5zp492",
+          "visible": true,
+          "name": "Capacitor",
+          "category": "Frameworks & Libraries",
+          "proficiency": "Beginner"
+        },
+        {
+          "id": "skill-2-2",
+          "visible": true,
+          "name": "scikit-learn",
+          "category": "AI & Machine Learning",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-359pol",
+          "visible": true,
+          "name": "Sentence-Transformers (SBERT)",
+          "category": "AI & Machine Learning",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-v1bqw0",
+          "visible": true,
+          "name": "spaCy",
+          "category": "AI & Machine Learning",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-afysgs",
+          "visible": true,
+          "name": "PyTorch",
+          "category": "AI & Machine Learning",
+          "proficiency": "Beginner"
+        },
+        {
+          "id": "skill-403jb7",
+          "visible": true,
+          "name": "MySQL",
+          "category": "Databases",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-9cjfg1",
+          "visible": true,
+          "name": "MariaDB",
+          "category": "Databases",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-3-1",
+          "visible": true,
+          "name": "Canva",
+          "category": "Tools & Platforms",
+          "proficiency": "Advanced"
+        },
+        {
+          "id": "skill-3-2",
+          "visible": true,
+          "name": "GitHub",
+          "category": "Tools & Platforms",
+          "proficiency": "Advanced"
+        },
+        {
+          "id": "skill-3-3",
+          "visible": true,
+          "name": "Figma",
+          "category": "Tools & Platforms",
+          "proficiency": "Beginner"
+        },
+        {
+          "id": "skill-wzzoa3",
+          "visible": true,
+          "name": "Git",
+          "category": "Tools & Platforms",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-g5dpwu",
+          "visible": true,
+          "name": "Vite",
+          "category": "Tools & Platforms",
+          "proficiency": "Intermediate"
+        },
+        {
+          "id": "skill-k49paj",
+          "visible": true,
+          "name": "GitHub Actions",
+          "category": "Tools & Platforms",
+          "proficiency": "Beginner"
+        },
+        {
+          "id": "skill-g6818n",
+          "visible": true,
+          "name": "GitHub Pages",
+          "category": "Tools & Platforms",
+          "proficiency": "Advanced"
+        },
+        {
+          "id": "skill-via2y8",
+          "visible": true,
+          "name": "XAMPP",
+          "category": "Tools & Platforms",
+          "proficiency": "Intermediate"
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "title": "Experience",
+      "visible": false,
+      "type": "experience",
+      "items": [
+        {
+          "id": "experience-1",
+          "visible": true,
+          "role": "[Role or position 1]",
+          "org": "[Organization 1]",
+          "start": "",
+          "end": "",
+          "highlights": [
+            "[What you did or achieved]",
+            "[A result, with numbers if you have them]",
+            "[Tools or skills you used]"
+          ]
+        },
+        {
+          "id": "experience-2",
+          "visible": true,
+          "role": "[Role or position 2]",
+          "org": "[Organization 2]",
+          "start": "",
+          "end": "",
+          "highlights": [
+            "[What you did or achieved]",
+            "[A result, with numbers if you have them]",
+            "[Tools or skills you used]"
+          ]
+        },
+        {
+          "id": "experience-3",
+          "visible": true,
+          "role": "[Role or position 3]",
+          "org": "[Organization 3]",
+          "start": "",
+          "end": "",
+          "highlights": [
+            "[What you did or achieved]",
+            "[A result, with numbers if you have them]",
+            "[Tools or skills you used]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "visible": true,
+      "type": "education",
+      "items": [
+        {
+          "id": "education-1",
+          "visible": true,
+          "school": "Caraga State University",
+          "degree": "BS Information Technologuy",
+          "start": "2023-08",
+          "end": "2027-06",
+          "details": "Cum Laude"
+        }
+      ]
+    },
+    {
+      "id": "certifications",
+      "title": "Certifications",
+      "visible": false,
+      "type": "certifications",
+      "items": [
+        {
+          "id": "certification-1",
+          "visible": true,
+          "name": "[Certification name 1]",
+          "issuer": "[Issuing organization 1]",
+          "date": "",
+          "credentialId": "",
+          "url": ""
+        },
+        {
+          "id": "certification-2",
+          "visible": true,
+          "name": "[Certification name 2]",
+          "issuer": "[Issuing organization 2]",
+          "date": "",
+          "credentialId": "",
+          "url": ""
+        },
+        {
+          "id": "certification-3",
+          "visible": true,
+          "name": "[Certification name 3]",
+          "issuer": "[Issuing organization 3]",
+          "date": "",
+          "credentialId": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "id": "seminars",
+      "title": "Seminars & Trainings",
+      "visible": false,
+      "type": "seminars",
+      "items": [
+        {
+          "id": "seminar-1",
+          "visible": true,
+          "title": "[Seminar or training title 1]",
+          "organizer": "[Organizer 1]",
+          "date": "",
+          "location": "[City or Online]",
+          "certificateUrl": ""
+        },
+        {
+          "id": "seminar-2",
+          "visible": true,
+          "title": "[Seminar or training title 2]",
+          "organizer": "[Organizer 2]",
+          "date": "",
+          "location": "[City or Online]",
+          "certificateUrl": ""
+        },
+        {
+          "id": "seminar-3",
+          "visible": true,
+          "title": "[Seminar or training title 3]",
+          "organizer": "[Organizer 3]",
+          "date": "",
+          "location": "[City or Online]",
+          "certificateUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "Contact",
+      "visible": true,
+      "type": "contact"
+    }
+  ]
+}
