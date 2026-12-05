@@ -14,7 +14,14 @@ My personal portfolio: projects, skills, experience, education and certification
 
 ## Built with
 
-React · TypeScript · Vite · Tailwind CSS · Framer Motion · Zod · dnd-kit · GitHub Pages
+- React 
+- TypeScript 
+- Vite
+- Tailwind CSS
+- Framer Motion
+- Zod
+- dnd-kit 
+- GitHub Pages
 
 ## Run it locally
 
