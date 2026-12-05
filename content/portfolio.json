@@ -8,7 +8,7 @@
   "profile": {
     "name": "Marc Red Caspe",
     "headline": "IT Student & Aspiring IT Professional",
-    "intro": "I'm an bvcfdg{{school:IT student}} who builds {{web:web apps}}, {{mobile:mobile apps}} and {{ml:machine-learning}} projects.",
+    "intro": "I'm an {{school:IT student}} who builds {{web:web apps}}, {{mobile:mobile apps}} and {{ml:machine-learning}} projects.",
     "status": "",
     "location": "Butuan, Philippines",
     "avatar": "media/profile.webp",
@@ -60,7 +60,7 @@
           "id": "project-t0tyji",
           "visible": true,
           "title": "Hollow Pines",
-          "description": "A first-person survival horror game that runs in the browser. You follow the trail through five areas (trailhead → ranger station → Blackwater Lake camp → old sawmill → chapel clearing), piece together what happened from notes, power the radio tower, call for rescue and survive until the helicopter arrives.",
+          "description": "A first-person survival horror game that runs in the browser. You follow the trail through five areas (trailhead, ranger station, Blackwater Lake camp, old sawmill, chapel clearing), piece together what happened from notes, power the radio tower, call for rescue and survive until the helicopter arrives.",
           "role": "Tech Lead and Developer",
           "tech": [
             "JavaScript",
@@ -73,7 +73,7 @@
           ],
           "video": {
             "kind": "file",
-            "src": "media/hollow-pines-gameplay-mxaqk29x.mp4"
+            "src": "media/hollow-pines-gameplay-15s-mxatikp8.mp4"
           },
           "poster": "media/hollow-pines-poster-mxaqjfzy.png",
           "repoUrl": "https://github.com/marcredcaspe/Game-Development-Project.git",
@@ -108,16 +108,20 @@
           "id": "project-phishguard",
           "visible": true,
           "title": "PhishGuard",
-          "description": "[Draft] Machine-learning phishing email detector. Add a real description in the editor.",
-          "role": "[Your role]",
+          "description": "Phishing Hook analyses an email and tells you whether it is phishing/malicious, how risky it is (LOW / MEDIUM / HIGH / CRITICAL), what kind of threat it is (with MITRE ATT&CK mapping), why the model decided that, and what to do (incident-response playbook). It reads pasted text or the original .eml file (headers and attachments included), scans whole batches of emails, keeps a history with a tamper-evident audit log, and learns from analyst corrections. An optional LLM analyst (Gemini, OpenAI or Claude) explains the email in plain language, with privacy redaction.",
+          "role": "Project Lead and Lead Developer",
           "tech": [
-            "[Tech 1]",
-            "[Tech 2]",
-            "[Tech 3]"
+            "Python",
+            "Scikit-learn",
+            "Flask",
+            "SQLite"
           ],
-          "video": null,
-          "poster": "",
-          "repoUrl": "",
+          "video": {
+            "kind": "file",
+            "src": "media/phishinghook-preview-final-mxatehqh.mp4"
+          },
+          "poster": "media/phishing-hook-icon-512-mxateqfm.png",
+          "repoUrl": "https://github.com/marcredcaspe/phishing-hook.git",
           "demoUrl": "",
           "date": "",
           "featured": false
@@ -372,47 +376,7 @@
       "title": "Experience",
       "visible": false,
       "type": "experience",
-      "items": [
-        {
-          "id": "experience-1",
-          "visible": true,
-          "role": "[Role or position 1]",
-          "org": "[Organization 1]",
-          "start": "",
-          "end": "",
-          "highlights": [
-            "[What you did or achieved]",
-            "[A result, with numbers if you have them]",
-            "[Tools or skills you used]"
-          ]
-        },
-        {
-          "id": "experience-2",
-          "visible": true,
-          "role": "[Role or position 2]",
-          "org": "[Organization 2]",
-          "start": "",
-          "end": "",
-          "highlights": [
-            "[What you did or achieved]",
-            "[A result, with numbers if you have them]",
-            "[Tools or skills you used]"
-          ]
-        },
-        {
-          "id": "experience-3",
-          "visible": true,
-          "role": "[Role or position 3]",
-          "org": "[Organization 3]",
-          "start": "",
-          "end": "",
-          "highlights": [
-            "[What you did or achieved]",
-            "[A result, with numbers if you have them]",
-            "[Tools or skills you used]"
-          ]
-        }
-      ]
+      "items": []
     },
     {
       "id": "education",
@@ -436,70 +400,14 @@
       "title": "Certifications",
       "visible": false,
       "type": "certifications",
-      "items": [
-        {
-          "id": "certification-1",
-          "visible": true,
-          "name": "[Certification name 1]",
-          "issuer": "[Issuing organization 1]",
-          "date": "",
-          "credentialId": "",
-          "url": ""
-        },
-        {
-          "id": "certification-2",
-          "visible": true,
-          "name": "[Certification name 2]",
-          "issuer": "[Issuing organization 2]",
-          "date": "",
-          "credentialId": "",
-          "url": ""
-        },
-        {
-          "id": "certification-3",
-          "visible": true,
-          "name": "[Certification name 3]",
-          "issuer": "[Issuing organization 3]",
-          "date": "",
-          "credentialId": "",
-          "url": ""
-        }
-      ]
+      "items": []
     },
     {
       "id": "seminars",
       "title": "Seminars & Trainings",
       "visible": false,
       "type": "seminars",
-      "items": [
-        {
-          "id": "seminar-1",
-          "visible": true,
-          "title": "[Seminar or training title 1]",
-          "organizer": "[Organizer 1]",
-          "date": "",
-          "location": "[City or Online]",
-          "certificateUrl": ""
-        },
-        {
-          "id": "seminar-2",
-          "visible": true,
-          "title": "[Seminar or training title 2]",
-          "organizer": "[Organizer 2]",
-          "date": "",
-          "location": "[City or Online]",
-          "certificateUrl": ""
-        },
-        {
-          "id": "seminar-3",
-          "visible": true,
-          "title": "[Seminar or training title 3]",
-          "organizer": "[Organizer 3]",
-          "date": "",
-          "location": "[City or Online]",
-          "certificateUrl": ""
-        }
-      ]
+      "items": []
     },
     {
       "id": "contact",
