@@ -8,6 +8,8 @@ import { SectionShell } from "../components/SectionShell";
 import { ItemList, useEditor } from "../components/editor-slot";
 import { VideoPreview } from "../components/VideoPreview";
 import { VideoModal } from "../components/VideoModal";
+import { ProjectModal } from "../components/ProjectModal";
+import { ClampedText } from "../components/ClampedText";
 import { ExternalLink } from "../components/ui";
 
 export function ProjectsSection({ section, index }: { section: SectionOf<"projects">; index: number }) {
@@ -26,11 +28,21 @@ export function ProjectsSection({ section, index }: { section: SectionOf<"projec
   );
 }
 
-/** Video preview → "View on GitHub" bar directly below it → details. Featured projects go side by side on large screens. */
+/** How many tech chips a card shows before "+N more". */
+const CARD_TECH = 4;
+
+/**
+ * Video preview → "View on GitHub" bar → details. Text is cut to a fixed size so every card has the
+ * same shape; "Read full…" opens the whole project in a pop-up. Featured projects go side by side on large screens.
+ */
 export function ProjectCard({ project }: { project: ProjectItem }) {
   const [open, setOpen] = useState(false);
+  const [details, setDetails] = useState(false);
   const editor = useEditor();
   const tech = project.tech.filter((t) => t.trim());
+  const shownTech = tech.slice(0, CARD_TECH);
+  const hiddenTech = tech.length - shownTech.length;
+  const title = project.title || "Untitled project";
   const hasActions = Boolean(project.repoUrl || project.demoUrl || editor);
 
   return (
@@ -64,18 +76,40 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
 
       <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h3 className="text-xl font-semibold">{project.title || "Untitled project"}</h3>
-          {project.date && <span className="font-mono text-xs text-muted">{formatDate(project.date)}</span>}
+          <h3 className="min-w-0 flex-1 truncate text-xl font-semibold" title={title}>
+            {title}
+          </h3>
+          {project.date && <span className="shrink-0 font-mono text-xs text-muted">{formatDate(project.date)}</span>}
         </div>
-        {project.role && <p className="text-sm font-medium text-accent-text">{project.role}</p>}
-        {project.description && <p className="text-muted">{project.description}</p>}
+        <p className="truncate text-sm font-medium text-accent-text" title={project.role || undefined}>
+          {project.role || "\u00a0"}
+        </p>
+        <ClampedText
+          text={project.description}
+          lines={4}
+          onMore={() => setDetails(true)}
+          moreLabel={`Read the full ${title} project`}
+          className="leading-relaxed text-muted"
+        />
         {tech.length > 0 && (
           <ul aria-label="Tech stack" className="mt-auto flex flex-wrap gap-2 pt-2">
-            {tech.map((t) => (
+            {shownTech.map((t) => (
               <li key={t} className="chip">
                 {t}
               </li>
             ))}
+            {hiddenTech > 0 && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setDetails(true)}
+                  aria-label={`Show all ${tech.length} technologies for ${title}`}
+                  className="chip text-accent-text hover:border-accent/60"
+                >
+                  +{hiddenTech} more
+                </button>
+              </li>
+            )}
           </ul>
         )}
       </div>
@@ -88,6 +122,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
       )}
 
       <VideoModal open={open} onClose={() => setOpen(false)} project={project} />
+      <ProjectModal open={details} onClose={() => setDetails(false)} project={project} />
     </article>
   );
 }
