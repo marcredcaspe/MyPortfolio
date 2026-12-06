@@ -13,8 +13,10 @@ import {
   LuList,
   LuListOrdered,
   LuLoaderCircle,
+  LuLogOut,
   LuPencil,
   LuPlus,
+  LuRefreshCw,
   LuRotateCcw,
   LuShieldCheck,
   LuTrash2,
@@ -206,7 +208,7 @@ export function TokenDialog({
         <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-6">
           <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
             <LuKeyRound className="size-5 text-accent-text" aria-hidden="true" />
-            Connect GitHub to edit
+            Connect GitHub
           </h2>
           <CloseButton onClick={onClose} />
         </div>
@@ -261,11 +263,179 @@ export function TokenDialog({
         </div>
         <div className="flex justify-end gap-2 border-t border-line px-6 py-4">
           <button type="button" onClick={onClose} className="btn btn-ghost btn-sm">
-            Stay view-only
+            Cancel
           </button>
           <button type="submit" disabled={busy || !token.trim() || !repo.trim()} className="btn btn-primary btn-sm">
             {busy && <LuLoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
             {busy ? "Connecting…" : "Connect"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/* GitHub connection: token status, check, renew                            */
+/* ------------------------------------------------------------------------ */
+
+const DAY = 24 * 60 * 60 * 1000;
+/** Warn this many days before the token expires. */
+export const TOKEN_WARN_DAYS = 7;
+
+/** Whole days left (rounded up), or null when the token has no expiry date. */
+export function tokenDaysLeft(expiresAt: string | null, now = Date.now()): number | null {
+  if (!expiresAt) return null;
+  return Math.ceil((Date.parse(expiresAt) - now) / DAY);
+}
+
+export function GitHubStatusDialog({
+  open,
+  onClose,
+  repo,
+  expiresAt,
+  checkedAt,
+  checking,
+  error,
+  onCheck,
+  onReplace,
+  replacing,
+  onDisconnect,
+}: {
+  open: boolean;
+  onClose: () => void;
+  repo: RepoRef | null;
+  expiresAt: string | null;
+  checkedAt: number | null;
+  checking: boolean;
+  error: string;
+  onCheck: () => void;
+  onReplace: (token: string) => void;
+  replacing: boolean;
+  onDisconnect: () => void;
+}) {
+  const titleId = useId();
+  const tokenId = useId();
+  const [token, setToken] = useState("");
+  useEffect(() => {
+    if (open) setToken("");
+  }, [open]);
+
+  const days = tokenDaysLeft(expiresAt);
+  const soon = days !== null && days <= TOKEN_WARN_DAYS;
+  const date = expiresAt
+    ? new Date(expiresAt).toLocaleString([], { dateStyle: "long", timeStyle: "short" })
+    : "";
+  const checked = checkedAt ? new Date(checkedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (token.trim()) onReplace(token.trim());
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} labelledBy={titleId} size="md">
+      <form onSubmit={submit} className="flex min-h-0 flex-col">
+        <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-6">
+          <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
+            <LuKeyRound className="size-5 text-accent-text" aria-hidden="true" />
+            GitHub connection
+          </h2>
+          <CloseButton onClick={onClose} />
+        </div>
+
+        <div className="space-y-5 overflow-y-auto p-6">
+          <div
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "flex gap-3 rounded-2xl border p-4 text-sm",
+              soon ? "border-warning/40 bg-warning/10" : "border-success/40 bg-success/10",
+            )}
+          >
+            {soon ? (
+              <LuTriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+            ) : (
+              <LuCircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+            )}
+            <div className="space-y-1">
+              <p className="font-semibold">
+                {days === null
+                  ? "Connected. This token has no expiry date."
+                  : soon
+                    ? `Expires ${days <= 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}. Renew it soon.`
+                    : `Connected. ${days} days left.`}
+              </p>
+              {repo && (
+                <p className="text-muted">
+                  Repository: <span className="font-mono">{`${repo.owner}/${repo.repo}`}</span>
+                </p>
+              )}
+              {date && <p className="text-muted">Expires on {date}.</p>}
+              {checked && <p className="text-muted">Last checked at {checked}.</p>}
+            </div>
+          </div>
+
+          <button type="button" onClick={onCheck} disabled={checking} className="btn btn-glass btn-sm">
+            {checking ? (
+              <LuLoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <LuRefreshCw className="size-4" aria-hidden="true" />
+            )}
+            {checking ? "Checking with GitHub…" : "Check now"}
+          </button>
+
+          <div className="space-y-3 border-t border-line pt-5">
+            <h3 className="font-semibold">Renew the token</h3>
+            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted">
+              <li>
+                Open{" "}
+                <ExternalLink href="https://github.com/settings/personal-access-tokens" className="link">
+                  your fine-grained tokens on GitHub
+                </ExternalLink>
+                .
+              </li>
+              <li>Click this token, then “Regenerate token” and pick a new expiry date.</li>
+              <li>Copy the new token and paste it here.</li>
+            </ol>
+            <div>
+              <label htmlFor={tokenId} className="mb-1.5 block text-sm font-medium">
+                New token
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id={tokenId}
+                  type="password"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="github_pat_…"
+                  className="field min-w-0 flex-1 font-mono"
+                />
+                <button type="submit" disabled={replacing || !token.trim()} className="btn btn-primary btn-sm shrink-0">
+                  {replacing && <LuLoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+                  {replacing ? "Checking…" : "Use new token"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {error && (
+            <p role="alert" className="flex gap-2 rounded-2xl border border-danger/40 bg-danger/10 p-3 text-sm">
+              <LuTriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
+              {error}
+            </p>
+          )}
+        </div>
+
+        <div className="flex justify-between gap-2 border-t border-line px-6 py-4">
+          <button type="button" onClick={onDisconnect} className="btn btn-ghost btn-sm text-danger">
+            <LuLogOut className="size-4" aria-hidden="true" />
+            Disconnect
+          </button>
+          <button type="button" onClick={onClose} className="btn btn-primary btn-sm">
+            Done
           </button>
         </div>
       </form>

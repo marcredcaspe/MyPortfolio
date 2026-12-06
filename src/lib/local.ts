@@ -27,6 +27,19 @@ export async function saveLocalContent(text: string): Promise<void> {
   await post("/__portfolio/content", text, "application/json");
 }
 
+export interface TokenCheck {
+  /** ok = accepted; invalid = expired, revoked or mistyped; error = GitHub answered something else. */
+  status: "ok" | "invalid" | "error";
+  /** ISO date the token stops working, or null if it never expires (or GitHub didn't say). */
+  expiresAt: string | null;
+  httpStatus?: number;
+}
+
+/** Asks the editor's local server to check the token with GitHub (it can read the expiry date). */
+export function checkToken(token: string, owner: string, repo: string): Promise<TokenCheck> {
+  return post("/__portfolio/token/check", JSON.stringify({ token, owner, repo }), "application/json");
+}
+
 /** How many commits GitHub has that this laptop doesn't (after a fetch). */
 export function gitCheck(): Promise<{ branch: string; behind: number }> {
   return post("/__portfolio/git/check", "{}", "application/json");

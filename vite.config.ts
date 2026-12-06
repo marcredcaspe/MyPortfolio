@@ -209,6 +209,19 @@ function git(args: string[], timeout = 180_000): Promise<string> {
   });
 }
 
+/**
+ * GitHub sends a token's expiry in the "GitHub-Authentication-Token-Expiration" header,
+ * e.g. "2027-01-05 03:57:00 +0800" or "… UTC". Browsers can't read that header (GitHub doesn't
+ * expose it to web pages), so the editor asks this local server to check instead.
+ */
+function parseGitHubDate(raw: string | null): string | null {
+  if (!raw) return null;
+  const m = raw.trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|Z|[+-]\d{2}:?\d{2})?$/i);
+  const iso = m ? `${m[1]}T${m[2]}${!m[3] || /^(utc|z)$/i.test(m[3]) ? "Z" : m[3].replace(/^([+-]\d{2}):?(\d{2})$/, "$1:$2")}` : raw;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 /** Only these paths are ever committed by the editor; your other work is left alone. */
 const PUBLISH_PATHS = ["content/portfolio.json", "public/media"];
 
@@ -266,6 +279,39 @@ function localSave(): Middleware {
           reply(res, 200, { ok: true });
         })
         .catch((e: Error) => reply(res, 413, { error: e.message }));
+      return;
+    }
+
+    // Is this token still accepted, and when does it expire? (The token is only sent to GitHub, never logged.)
+    if (url.pathname === "/__portfolio/token/check") {
+      if (!type.startsWith("application/json")) return reply(res, 415, { error: "Send JSON." });
+      readBody(req, 16 * 1024)
+        .then(async (buf) => {
+          const { token, owner, repo } = JSON.parse(buf.toString("utf8")) as Record<string, unknown>;
+          const name = /^[A-Za-z0-9._-]{1,100}$/;
+          if (typeof token !== "string" || !/^[A-Za-z0-9_]{20,255}$/.test(token)) return reply(res, 400, { error: "That doesn't look like a GitHub token." });
+          if (typeof owner !== "string" || typeof repo !== "string" || !name.test(owner) || !name.test(repo)) {
+            return reply(res, 400, { error: "Bad repository name." });
+          }
+          let gh: Response;
+          try {
+            gh = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+              headers: {
+                Accept: "application/vnd.github+json",
+                Authorization: `Bearer ${token}`,
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "portfolio-editor",
+              },
+            });
+          } catch {
+            return reply(res, 502, { error: "Couldn't reach GitHub. Check your internet connection." });
+          }
+          const expiresAt = parseGitHubDate(gh.headers.get("github-authentication-token-expiration"));
+          if (gh.status === 401) return reply(res, 200, { status: "invalid", expiresAt });
+          if (!gh.ok) return reply(res, 200, { status: "error", httpStatus: gh.status, expiresAt });
+          reply(res, 200, { status: "ok", expiresAt });
+        })
+        .catch((e: Error) => reply(res, 500, { error: `Couldn't check the token: ${e.message}` }));
       return;
     }
 

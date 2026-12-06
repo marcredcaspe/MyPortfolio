@@ -9,7 +9,7 @@ export type Panel =
   | { kind: "profile"; tab: "profile" | "contact" | "site" }
   | { kind: "sections"; focus?: string };
 
-export type DialogKind = "token" | "publish" | "history" | "discard" | "custom-section";
+export type DialogKind = "token" | "github" | "publish" | "history" | "discard" | "custom-section";
 
 export interface ConfirmOptions {
   title: string;

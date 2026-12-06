@@ -22,7 +22,7 @@ import {
   type RepoRef,
 } from "../lib/github";
 import { detectedRepo, liveSiteUrl, parseRepo, rememberRepo, waitForDeploy } from "../lib/site";
-import { LOCAL_MODE, gitCheck, gitPublish, saveLocalContent, saveLocalMedia } from "../lib/local";
+import { LOCAL_MODE, checkToken, gitCheck, gitPublish, saveLocalContent, saveLocalMedia } from "../lib/local";
 import { EditorContext, type EditorBindings } from "../components/editor-slot";
 import { PortfolioView } from "../components/PortfolioView";
 import { AdminContext, type AdminApi, type ConfirmOptions, type DialogKind, type Panel } from "./context";
@@ -48,6 +48,7 @@ import {
   PublishDialog,
   TokenDialog,
   type PublishState,
+  GitHubStatusDialog,
 } from "./dialogs";
 
 /*
@@ -226,6 +227,11 @@ export function EditorApp() {
 
   /* ---------------- GitHub connection ---------------- */
 
+  // Token health: when it expires (from GitHub) and when we last asked.
+  const [tokenInfo, setTokenInfo] = useState<{ expiresAt: string | null; checkedAt: number } | null>(null);
+  const [checkingToken, setCheckingToken] = useState(false);
+  const [githubError, setGithubError] = useState("");
+
   const connect = useCallback(async (tok: string, fullRepo: string, silent = false) => {
     const parsed = parseRepo(fullRepo);
     if (!parsed) {
@@ -246,16 +252,29 @@ export function EditorApp() {
       rememberRepo(`${ref.owner}/${ref.repo}`);
       setRepo(ref);
       setToken(tok);
-      setPublished(remote);
       setPublishedSha(file.sha);
-      const existing = loadDraft();
-      if (existing) {
-        if (existing.baseSha && existing.baseSha !== file.sha) {
-          setNotice("Your saved draft was started from an older published version. Check the change list carefully before publishing.");
+      setGithubError("");
+      // In the editor app your project folder is the source of truth, so the token doesn't replace it.
+      if (!LOCAL_MODE) {
+        setPublished(remote);
+        const existing = loadDraft();
+        if (existing) {
+          if (existing.baseSha && existing.baseSha !== file.sha) {
+            setNotice("Your saved draft was started from an older published version. Check the change list carefully before publishing.");
+          }
+        } else {
+          setDraft(clone(remote));
+          setRestoredFrom(null);
         }
-      } else {
-        setDraft(clone(remote));
-        setRestoredFrom(null);
+      }
+      // Ask GitHub (through the local editor server) when this token expires.
+      if (LOCAL_MODE) {
+        try {
+          const check = await checkToken(tok, ref.owner, ref.repo);
+          setTokenInfo({ expiresAt: check.expiresAt, checkedAt: Date.now() });
+        } catch {
+          setTokenInfo({ expiresAt: null, checkedAt: Date.now() });
+        }
       }
       setDialog((d) => (d === "token" ? null : d));
     } catch (e) {
@@ -285,6 +304,59 @@ export function EditorApp() {
     else setDialog("token");
   }, [connect]);
 
+  /** The token stopped working (expired or deleted): forget it and go back to "Connect GitHub". */
+  const expireToken = useCallback((expiredAt: string | null) => {
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* ignore */
+    }
+    setToken(null);
+    setTokenInfo(null);
+    setDialog((d) => (d === "github" ? null : d));
+    const when = expiredAt ? ` on ${new Date(expiredAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}` : "";
+    const why = expiredAt && Date.parse(expiredAt) <= Date.now() ? `Your GitHub token expired${when}.` : "GitHub no longer accepts your token (it expired or was deleted).";
+    setConnectError(`${why} Renew it on GitHub and paste the new one here.`);
+    setNotice(`${why} Click “Connect GitHub” to add a new one. Save and Publish still work without it.`);
+  }, []);
+
+  /** "Check now": ask GitHub whether the token still works and when it expires. */
+  const checkTokenNow = useCallback(async () => {
+    if (!token || !repo) return;
+    setCheckingToken(true);
+    setGithubError("");
+    try {
+      const check = await checkToken(token, repo.owner, repo.repo);
+      if (check.status === "invalid") expireToken(tokenInfo?.expiresAt ?? check.expiresAt);
+      else if (check.status === "error") setGithubError(`GitHub answered with an error (HTTP ${check.httpStatus ?? "?"}). Try again in a moment.`);
+      else setTokenInfo({ expiresAt: check.expiresAt, checkedAt: Date.now() });
+    } catch (e) {
+      setGithubError(errorMessage(e));
+    } finally {
+      setCheckingToken(false);
+    }
+  }, [token, repo, tokenInfo?.expiresAt, expireToken]);
+
+  // When the expiry time arrives while the editor is open, switch back to "Connect GitHub".
+  useEffect(() => {
+    const at = tokenInfo?.expiresAt;
+    if (!token || !at) return;
+    const ms = Date.parse(at) - Date.now();
+    if (ms <= 0) {
+      expireToken(at);
+      return;
+    }
+    const timer = window.setTimeout(() => expireToken(at), Math.min(ms, 2 ** 31 - 1));
+    return () => window.clearTimeout(timer);
+  }, [token, tokenInfo?.expiresAt, expireToken]);
+
+  // Re-check with GitHub every 30 minutes (catches a token deleted on GitHub).
+  useEffect(() => {
+    if (!token || !LOCAL_MODE) return;
+    const timer = window.setInterval(() => void checkTokenNow(), 30 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [token, checkTokenNow]);
+
   const disconnect = () => {
     try {
       sessionStorage.removeItem(TOKEN_KEY);
@@ -292,6 +364,8 @@ export function EditorApp() {
       /* ignore */
     }
     setToken(null);
+    setTokenInfo(null);
+    setDialog((d) => (d === "github" ? null : d));
     if (!LOCAL_MODE) setPanel(null);
     setNotice("Disconnected. The token was removed from this tab. Your draft is still saved in this browser.");
   };
@@ -583,6 +657,12 @@ export function EditorApp() {
             publish={publishState}
             siteUrl={siteUrl}
             onConnect={() => setDialog("token")}
+            tokenExpiresAt={tokenInfo?.expiresAt ?? null}
+            onGitHub={() => {
+              setGithubError("");
+              setDialog("github");
+              void checkTokenNow();
+            }}
             onDisconnect={disconnect}
             onSections={() => setPanel({ kind: "sections" })}
             onProfile={() => setPanel({ kind: "profile", tab: "profile" })}
@@ -623,6 +703,19 @@ export function EditorApp() {
             allowEmpty={LOCAL_MODE}
             onPublish={() => void (LOCAL_MODE ? publishWithGit() : publish())}
             onReloadLatest={() => void reloadLatest()}
+          />
+          <GitHubStatusDialog
+            open={dialog === "github"}
+            onClose={() => setDialog(null)}
+            repo={repo}
+            expiresAt={tokenInfo?.expiresAt ?? null}
+            checkedAt={tokenInfo?.checkedAt ?? null}
+            checking={checkingToken}
+            error={githubError || connectError}
+            onCheck={() => void checkTokenNow()}
+            onReplace={(tok) => repo && void connect(tok, `${repo.owner}/${repo.repo}`)}
+            replacing={connecting}
+            onDisconnect={disconnect}
           />
           <HistoryDialog open={dialog === "history"} onClose={() => setDialog(null)} load={loadHistory} onRestore={restore} />
           <ConfirmDialog options={confirmState?.options ?? null} onResult={onConfirmResult} />

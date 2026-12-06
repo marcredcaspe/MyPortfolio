@@ -10,7 +10,6 @@ import {
   LuLayers,
   LuLoaderCircle,
   LuLock,
-  LuLogOut,
   LuPencil,
   LuRotateCcw,
   LuSave,
@@ -18,6 +17,7 @@ import {
   LuUser,
 } from "react-icons/lu";
 import { cn } from "../lib/cn";
+import { TOKEN_WARN_DAYS, tokenDaysLeft } from "./dialogs";
 import type { PublishState } from "./dialogs";
 
 interface EditorBarProps {
@@ -39,6 +39,10 @@ interface EditorBarProps {
   onHistory: () => void;
   onDiscard: () => void;
   onPublish: () => void;
+  /** When the connected token expires (ISO), or null. */
+  tokenExpiresAt?: string | null;
+  /** Opens the GitHub connection panel (status, check, renew). */
+  onGitHub?: () => void;
   /** Editor app: write the draft into the project folder. */
   onSave?: () => void;
 }
@@ -49,6 +53,22 @@ interface Action {
   onClick?: () => void;
   href?: string;
   danger?: boolean;
+  /** Extra classes for the icon (e.g. a status colour). */
+  iconClass?: string;
+}
+
+/** "Connected to GitHub" (green), or a yellow warning in the last days before the token expires. */
+function githubAction(expiresAt: string | null, onClick: () => void): Action {
+  const days = tokenDaysLeft(expiresAt);
+  if (days !== null && days <= TOKEN_WARN_DAYS) {
+    return {
+      label: `GitHub token expires ${days <= 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}`,
+      icon: LuTriangleAlert,
+      iconClass: "text-warning",
+      onClick,
+    };
+  }
+  return { label: "Connected to GitHub", icon: LuCircleCheck, iconClass: "text-success", onClick };
 }
 
 function Status({ canEdit, local, saving, connecting, changes, savedAt, publish, siteUrl, onPublish }: EditorBarProps) {
@@ -154,9 +174,7 @@ export function EditorBar(props: EditorBarProps) {
       : []),
     ...(canEdit && changes > 0 ? [{ label: "Discard draft", icon: LuRotateCcw, onClick: props.onDiscard, danger: true }] : []),
     ...(siteUrl ? [{ label: "View site", icon: LuArrowUpRight, href: siteUrl }] : []),
-    connected
-      ? { label: "Disconnect", icon: LuLogOut, onClick: props.onDisconnect }
-      : { label: "Connect GitHub", icon: LuKeyRound, onClick: props.onConnect },
+    connected ? githubAction(props.tokenExpiresAt ?? null, props.onGitHub ?? props.onDisconnect) : { label: "Connect GitHub", icon: LuKeyRound, onClick: props.onConnect },
   ];
 
   useEffect(() => {
@@ -186,7 +204,7 @@ export function EditorBar(props: EditorBarProps) {
     );
     const inner = (
       <>
-        <a.icon className="size-4 shrink-0" aria-hidden="true" />
+        <a.icon className={cn("size-4 shrink-0", a.iconClass)} aria-hidden="true" />
         {a.label}
       </>
     );
