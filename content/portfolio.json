@@ -82,32 +82,9 @@
           "featured": false
         },
         {
-          "id": "project-ccisense",
-          "visible": true,
-          "title": "CCISense Research Similarity Engine",
-          "description": "[Draft] Research similarity engine using TF-IDF + SBERT. Add a real description in the editor.",
-          "role": "[Your role]",
-          "tech": [
-            "Python",
-            "Django",
-            "Django REST Framework",
-            "scikit-learn",
-            "Sentence-Transformers (SBERT)",
-            "spaCy",
-            "React",
-            "MySQL"
-          ],
-          "video": null,
-          "poster": "",
-          "repoUrl": "",
-          "demoUrl": "",
-          "date": "",
-          "featured": false
-        },
-        {
           "id": "project-phishguard",
           "visible": true,
-          "title": "PhishGuard",
+          "title": "Phishing Hook",
           "description": "Phishing Hook analyses an email and tells you whether it is phishing/malicious, how risky it is (LOW / MEDIUM / HIGH / CRITICAL), what kind of threat it is (with MITRE ATT&CK mapping), why the model decided that, and what to do (incident-response playbook). It reads pasted text or the original .eml file (headers and attachments included), scans whole batches of emails, keeps a history with a tamper-evident audit log, and learns from analyst corrections. An optional LLM analyst (Gemini, OpenAI or Claude) explains the email in plain language, with privacy redaction.",
           "role": "Project Lead and Lead Developer",
           "tech": [
@@ -123,25 +100,31 @@
           "poster": "media/phishing-hook-icon-512-mxbszqon.png",
           "repoUrl": "https://github.com/marcredcaspe/phishing-hook.git",
           "demoUrl": "",
-          "date": "2026-12",
+          "date": "2026-11",
           "featured": false
         },
         {
           "id": "project-django-sms",
           "visible": true,
-          "title": "Django SMS Web App",
-          "description": "[Draft] Django web app for sending SMS. Add a real description in the editor.",
-          "role": "[Your role]",
+          "title": "Kusina Recipe",
+          "description": "A recipe web app where food tastes better when shared. The home page is a scroll story: each section's colour takes over the screen, and a 3D dish floats beside the text, breaking apart and reassembling into the next dish (burger, salad, spaghetti, fried chicken, chocolate cake, pizza). Users can search their own kitchen first, then TheMealDB's online collection; save favourites with personal cooking notes; and share their own recipes with photos.",
+          "role": "Project Lead and Backend Developer",
           "tech": [
-            "[Tech 1]",
-            "[Tech 2]",
-            "[Tech 3]"
+            "Laravel",
+            "SQLite",
+            "React",
+            "Inertia.js",
+            "Tailwind CSS",
+            "Three.js"
           ],
-          "video": null,
-          "poster": "",
-          "repoUrl": "",
+          "video": {
+            "kind": "file",
+            "src": "media/kusina-recipes-preview-mxc8x5c9.mp4"
+          },
+          "poster": "media/kusina-recipes-poster-mxc8xczc.png",
+          "repoUrl": "https://github.com/marcredcaspe/Cooking-Recipe-App.git",
           "demoUrl": "",
-          "date": "",
+          "date": "2026-12",
           "featured": false
         }
       ]
