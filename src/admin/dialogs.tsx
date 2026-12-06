@@ -306,6 +306,7 @@ export function PublishDialog({
   siteUrl,
   onPublish,
   onReloadLatest,
+  allowEmpty = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -316,6 +317,8 @@ export function PublishDialog({
   siteUrl: string;
   onPublish: () => void;
   onReloadLatest: () => void;
+  /** Editor app: allow publishing with no unsaved edits (pushes anything saved but not pushed). */
+  allowEmpty?: boolean;
 }) {
   const titleId = useId();
   const working = state.phase === "committing";
@@ -337,7 +340,11 @@ export function PublishDialog({
         {reviewing && (
           <>
             {changes.length === 0 ? (
-              <p className="text-muted">Nothing to publish. Your draft matches the live site.</p>
+              <p className="text-muted">
+                {allowEmpty
+                  ? "No unsaved edits. Publishing sends anything you've saved but haven't pushed yet to GitHub."
+                  : "Nothing to publish. Your draft matches the live site."}
+              </p>
             ) : (
               <div className="space-y-6">
                 {[...groups].map(([area, list]) => (
@@ -459,9 +466,13 @@ export function PublishDialog({
             <button type="button" onClick={onClose} className="btn btn-ghost btn-sm">
               Back to editing
             </button>
-            <button type="button" onClick={onPublish} disabled={changes.length === 0} className="btn btn-primary btn-sm">
+            <button type="button" onClick={onPublish} disabled={changes.length === 0 && !allowEmpty} className="btn btn-primary btn-sm">
               <LuCloudUpload className="size-4" aria-hidden="true" />
-              {state.phase === "error" ? "Try again" : `Confirm & publish ${changes.length} change${changes.length === 1 ? "" : "s"}`}
+              {state.phase === "error"
+                ? "Try again"
+                : changes.length === 0
+                  ? "Publish saved changes"
+                  : `Confirm & publish ${changes.length} change${changes.length === 1 ? "" : "s"}`}
             </button>
           </>
         )}

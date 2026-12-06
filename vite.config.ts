@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolve, sep } from "node:path";
@@ -192,6 +193,25 @@ function writeAtomic(file: string, data: Buffer | string) {
   renameSync(tmp, file);
 }
 
+/** Runs git in this folder with your normal git login. Never prompts in the terminal. */
+function git(args: string[], timeout = 180_000): Promise<string> {
+  return new Promise((done, fail) => {
+    execFile(
+      "git",
+      args,
+      { cwd: root, timeout, windowsHide: true, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } },
+      (err, stdout, stderr) => {
+        if (!err) return done(String(stdout).trim());
+        if ((err as NodeJS.ErrnoException).code === "ENOENT") return fail(new Error("Git isn't installed (or isn't on PATH), so the editor can't publish."));
+        fail(new Error(`${String(stderr)}${String(stdout)}`.trim() || err.message));
+      },
+    );
+  });
+}
+
+/** Only these paths are ever committed by the editor; your other work is left alone. */
+const PUBLISH_PATHS = ["content/portfolio.json", "public/media"];
+
 /**
  * Lets the editor save straight into this folder while `npm run dev` is running:
  *   POST /__portfolio/media?path=media/<name>   raw file body  → public/media/<name>
@@ -246,6 +266,43 @@ function localSave(): Middleware {
           reply(res, 200, { ok: true });
         })
         .catch((e: Error) => reply(res, 413, { error: e.message }));
+      return;
+    }
+
+    // Before publishing: is GitHub ahead of this laptop?
+    if (url.pathname === "/__portfolio/git/check") {
+      (async () => {
+        const branch = await git(["rev-parse", "--abbrev-ref", "HEAD"]);
+        await git(["fetch", "--quiet", "origin", branch]);
+        const behind = Number(await git(["rev-list", "--count", `HEAD..origin/${branch}`]));
+        reply(res, 200, { ok: true, branch, behind });
+      })().catch((e: Error) => reply(res, 500, { error: `Couldn't check GitHub: ${e.message}` }));
+      return;
+    }
+
+    // Commit the saved content + media and push them.
+    if (url.pathname === "/__portfolio/git/publish") {
+      if (!type.startsWith("application/json")) return reply(res, 415, { error: "Send JSON." });
+      readBody(req, 64 * 1024)
+        .then(async (buf) => {
+          const { message } = JSON.parse(buf.toString("utf8")) as { message?: unknown };
+          const msg = typeof message === "string" && message.trim() ? message.trim().slice(0, 4000) : "Update portfolio";
+          const branch = await git(["rev-parse", "--abbrev-ref", "HEAD"]);
+          await git(["add", "--", ...PUBLISH_PATHS]);
+          let staged = false;
+          try {
+            await git(["diff", "--cached", "--quiet", "--", ...PUBLISH_PATHS]);
+          } catch {
+            staged = true; // exit code 1 = there are staged changes
+          }
+          if (staged) await git(["commit", "-m", msg, "--", ...PUBLISH_PATHS]);
+          const ahead = Number(await git(["rev-list", "--count", `origin/${branch}..HEAD`]));
+          const commit = await git(["rev-parse", "HEAD"]);
+          if (ahead === 0) return reply(res, 200, { ok: true, nothing: true, commit });
+          await git(["push", "origin", branch]);
+          reply(res, 200, { ok: true, commit });
+        })
+        .catch((e: Error) => reply(res, 500, { error: `Publishing failed: ${e.message}` }));
       return;
     }
 

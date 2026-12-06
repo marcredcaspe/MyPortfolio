@@ -5,7 +5,7 @@ Full setup, editing and deployment notes for this portfolio. (The public overvie
 A personal portfolio with a separate editor app.
 
 - **Web version**: the public, read-only site. A static build that GitHub Actions deploys to GitHub Pages. It has **no editor page at any address**.
-- **Editor**: a separate app that runs only on your computer (`npm run editor`). It shows the same page with every section editable. **Save** writes into this folder; **Publish** (with a GitHub token) commits straight to GitHub.
+- **Editor**: a separate app that runs only on your computer (`npm run editor`). It shows the same page with every section editable. **Save** writes into this folder; **Publish** saves, commits and pushes with your own git login (no token needed).
 
 Everything lives in **one file: `content/portfolio.json`**. Both versions read it, so they can't drift apart. The build checks it against a schema (`src/schema/portfolio.ts`) and refuses to deploy broken content.
 
@@ -30,7 +30,7 @@ To edit, start the editor app (in its own terminal if the site is also running):
 npm run editor
 ```
 
-It opens <http://localhost:5174/> in your browser. Edit anything, then press **Save** to write the changes into `content/portfolio.json` and uploads into `public/media/`. To update the live site, commit and push with git, or connect your GitHub token in the editor and press **Publish**.
+It opens <http://localhost:5174/> in your browser. Edit anything, then press **Save** to write the changes into `content/portfolio.json` and uploads into `public/media/`. To update the live site, press **Publish**: it saves, commits and pushes for you with your normal git login.
 
 Other commands:
 
@@ -88,9 +88,9 @@ After about a minute your site is live. The URL appears on the Pages settings sc
 
 ---
 
-## 3. Create the token for the editor
+## 3. (Optional) Create a token for Version history
 
-The editor saves to GitHub with a **fine-grained personal access token** that can touch only this one repo.
+Publishing doesn't need a token: the editor uses git with your normal GitHub login. A token is only needed for **History** (browsing and restoring older versions). If you want that, create a **fine-grained personal access token** that can touch only this one repo.
 
 1. Open <https://github.com/settings/personal-access-tokens/new>. (That's GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.)
 2. **Token name:** e.g. `portfolio editor`. **Expiration:** your choice (90 days is a good balance).
@@ -103,14 +103,14 @@ How the token is handled:
 - You paste it into the editor once per browser tab.
 - It's kept in **sessionStorage only**, so it disappears when you close the tab.
 - It's never written to the repo, never put in a URL, and never logged.
-- Without a token the editor still works locally (Save writes to this folder); the token is only needed to **Publish** to GitHub from the editor.
+- Without a token the editor works fully (Save and Publish); the token only unlocks **History**.
 - If you lose it or it expires, revoke it on GitHub and create a new one.
 
 ---
 
 ## 4. Use the editor
 
-Run `npm run editor` (it opens <http://localhost:5174/>). Edit, then **Save** to this folder, or choose **Connect GitHub**, paste your token, and **Publish**.
+Run `npm run editor` (it opens <http://localhost:5174/>). Edit, then **Save** (writes to this folder) or **Publish** (saves, commits and pushes).
 
 | You want to… | Do this |
 |---|---|
@@ -150,11 +150,11 @@ The 5 seeded projects start **hidden** (placeholder text only). Fill them in, th
    - `Reordered Projects`
 
    Review them, then **Back to editing** or **Confirm & publish**.
-3. The editor makes **one commit** with the updated `content/portfolio.json` plus any new media, using the GitHub API. The commit message summarizes the changes.
+3. The editor first checks that GitHub has nothing newer than your laptop. Then it saves the files into this folder and makes **one git commit** with only `content/portfolio.json` and `public/media/` (your other uncommitted work is left alone), and pushes it with your git login. The commit message summarizes the changes.
 4. That push starts the **GitHub Actions** workflow (`.github/workflows/deploy.yml`), which validates, builds and redeploys the site.
 5. The editor shows **Publishing… → Deploying… → Live ✓** with a link to the site. It knows the deploy finished because each build writes the commit id to `/version.json`.
 
-If the content changed on GitHub after you opened the editor (from another device, or an edit to the file directly), publishing stops and offers **Load latest (keep my draft)**, so nothing gets overwritten silently.
+If GitHub has commits your laptop doesn't (for example from another computer), publishing stops before changing anything and asks you to run `git pull` first, so nothing gets overwritten.
 
 ### Version history
 
@@ -162,11 +162,7 @@ If the content changed on GitHub after you opened the editor (from another devic
 
 ### Keep your computer in sync
 
-Publishing from the editor commits **on GitHub**, not on your computer. Before you change code locally, pull those commits first:
-
-```bash
-git pull
-```
+Publishing commits **on this computer** and pushes it, so your laptop and GitHub always match. You only need `git pull` if you changed the repo somewhere else (another computer, or GitHub's website).
 
 ---
 

@@ -39,6 +39,8 @@ interface EditorBarProps {
   onHistory: () => void;
   onDiscard: () => void;
   onPublish: () => void;
+  /** Editor app: write the draft into the project folder. */
+  onSave?: () => void;
 }
 
 interface Action {
@@ -56,7 +58,8 @@ function Status({ canEdit, local, saving, connecting, changes, savedAt, publish,
   let tone = "text-muted";
   let spin = false;
 
-  if (local) {
+  const publishing = publish.phase === "committing" || publish.phase === "deploying" || publish.phase === "timeout" || publish.phase === "live";
+  if (local && !(publishing && !(publish.phase === "live" && changes > 0))) {
     if (saving) {
       icon = LuLoaderCircle;
       spin = true;
@@ -64,11 +67,11 @@ function Status({ canEdit, local, saving, connecting, changes, savedAt, publish,
       tone = "text-accent-text";
     } else if (changes === 0) {
       icon = LuCircleCheck;
-      text = "Local mode · all saved";
+      text = "All saved";
       tone = "text-success";
     } else {
       icon = LuPencil;
-      text = `Local mode · ${changes} unsaved`;
+      text = `${changes} unsaved`;
       tone = "text-fg";
     }
   } else if (publish.phase === "committing") {
@@ -139,7 +142,7 @@ export function EditorBar(props: EditorBarProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
-  const busy = local ? saving : publish.phase === "committing";
+  const busy = saving || publish.phase === "committing";
 
   const actions: Action[] = [
     ...(canEdit
@@ -241,24 +244,28 @@ export function EditorBar(props: EditorBarProps) {
             )}
           </div>
 
+          {canEdit && local && props.onSave && (
+            <button
+              type="button"
+              onClick={props.onSave}
+              disabled={busy}
+              aria-label={changes > 0 ? `Save ${changes} change${changes === 1 ? "" : "s"} to the project folder` : "Save to the project folder"}
+              className="btn btn-ghost btn-sm"
+            >
+              <LuSave className="size-4" aria-hidden="true" />
+              <span className="hidden min-[420px]:inline">Save</span>
+            </button>
+          )}
           {canEdit && (
             <button
               type="button"
               onClick={props.onPublish}
               disabled={busy}
-              aria-label={
-                local
-                  ? changes > 0
-                    ? `Save ${changes} change${changes === 1 ? "" : "s"} to the project files`
-                    : "Save to the project files"
-                  : changes > 0
-                    ? `Publish ${changes} change${changes === 1 ? "" : "s"}`
-                    : "Publish"
-              }
+              aria-label={changes > 0 ? `Publish ${changes} change${changes === 1 ? "" : "s"}` : "Publish"}
               className="btn btn-primary btn-sm"
             >
-              {local ? <LuSave className="size-4" aria-hidden="true" /> : <LuCloudUpload className="size-4" aria-hidden="true" />}
-              <span className="hidden min-[420px]:inline">{local ? "Save" : "Publish"}</span>
+              <LuCloudUpload className="size-4" aria-hidden="true" />
+              <span className="hidden min-[420px]:inline">Publish</span>
               {changes > 0 && (
                 <span aria-hidden="true" className="rounded-full bg-white/20 px-1.5 text-xs">
                   {changes}

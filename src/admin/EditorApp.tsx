@@ -22,7 +22,7 @@ import {
   type RepoRef,
 } from "../lib/github";
 import { detectedRepo, liveSiteUrl, parseRepo, rememberRepo, waitForDeploy } from "../lib/site";
-import { LOCAL_MODE, saveLocalContent, saveLocalMedia } from "../lib/local";
+import { LOCAL_MODE, gitCheck, gitPublish, saveLocalContent, saveLocalMedia } from "../lib/local";
 import { EditorContext, type EditorBindings } from "../components/editor-slot";
 import { PortfolioView } from "../components/PortfolioView";
 import { AdminContext, type AdminApi, type ConfirmOptions, type DialogKind, type Panel } from "./context";
@@ -54,8 +54,9 @@ import {
  * The editor. Same page as the public site, plus:
  *  - a draft that auto-saves to this browser (localStorage) and picked media (IndexedDB)
  *  - a GitHub token kept only in sessionStorage; without it the editor is view-only
- *  - except in local mode (`npm run editor`, not connected): "Save" writes straight into this project
- *  - publish = one commit through the GitHub API, then GitHub Actions redeploys
+ *  - in the editor app (`npm run editor`): "Save" writes into this project folder, and "Publish"
+ *    saves, commits and pushes with your own git login (no token), so laptop and GitHub always match
+ *  - (a GitHub token is only used for Version history)
  */
 
 const TOKEN_KEY = "portfolio.gh-token";
@@ -108,11 +109,16 @@ export function EditorApp() {
   const deployAbort = useRef<AbortController | null>(null);
 
   const connected = token !== null && repo !== null;
-  // Not connected + running locally = save to the project files instead of publishing.
-  const local = LOCAL_MODE && !connected;
+  // Running as the local editor app: Save writes the files, Publish goes through git.
+  const local = LOCAL_MODE;
   const canEdit = connected || LOCAL_MODE;
   const [saving, setSaving] = useState(false);
   const siteUrl = liveSiteUrl(repo ?? detectedRepo());
+  // For the "Open GitHub Actions" link when publishing with git (no token connected).
+  const localRepo = useMemo<RepoRef | null>(() => {
+    const r = detectedRepo();
+    return r ? { ...r, branch: "main" } : null;
+  }, []);
 
   /* ---------------- Draft editing ---------------- */
 
@@ -274,7 +280,7 @@ export function EditorApp() {
     if (tok && r) void connect(tok, `${r.owner}/${r.repo}`, true);
     else if (LOCAL_MODE)
       setNotice(
-        "Local mode: edit anything, then press Save to write it into your project folder. Use the pencil, Add and eye buttons on the page, or Profile and Sections in the top bar.",
+        "Edit anything with the pencil, Add and eye buttons, or Profile and Sections in the top bar. Save writes into your project folder; Publish also commits and pushes it to GitHub with your git login.",
       );
     else setDialog("token");
   }, [connect]);
@@ -313,7 +319,7 @@ export function EditorApp() {
       setMedia(new Map());
       setNotice(
         `Saved to content/portfolio.json${files ? ` and ${files} file${files === 1 ? "" : "s"} to public/media` : ""}. ` +
-          "The live site changes once you commit and push with git (or connect GitHub and publish from here).",
+          "Press Publish when you want it on the live site.",
       );
     } catch (e) {
       setNotice(errorMessage(e));
@@ -377,6 +383,59 @@ export function EditorApp() {
     } catch (e) {
       if (e instanceof ConflictError) setPublishState({ phase: "conflict" });
       else setPublishState({ phase: "error", message: errorMessage(e) });
+    }
+  };
+
+  /** Editor app: check GitHub, save into the folder, then commit + push with git. */
+  const publishWithGit = async () => {
+    const check = PortfolioSchema.safeParse(draft);
+    if (!check.success) {
+      setPublishState({ phase: "error", message: `Can't publish yet:\n${formatIssues(check.error)}` });
+      return;
+    }
+    setPublishState({ phase: "committing", step: "Checking GitHub for newer changes…" });
+    try {
+      const { behind } = await gitCheck();
+      if (behind > 0) {
+        setPublishState({
+          phase: "error",
+          message:
+            `GitHub has ${behind} newer commit${behind === 1 ? "" : "s"} that this laptop doesn't have. ` +
+            "Nothing was changed. In a terminal in the portfolio folder, run: git pull — then refresh the editor and publish again.",
+        });
+        return;
+      }
+
+      setPublishState({ phase: "committing", step: "Saving files to your project folder…" });
+      for (const m of referencedMedia) await saveLocalMedia(m.path, m.blob);
+      await saveLocalContent(`${JSON.stringify(draft, null, 2)}\n`);
+      setPublished(clone(draft));
+      setRestoredFrom(null);
+      clearDraft();
+      setSavedAt(null);
+      for (const m of media.values()) void deleteMedia(m.path);
+      setMedia(new Map());
+
+      setPublishState({ phase: "committing", step: "Committing and pushing to GitHub…" });
+      const result = await gitPublish(changes.length > 0 ? message : "Update portfolio");
+      if (result.nothing) {
+        setPublishState({ phase: "idle" });
+        setDialog(null);
+        setNotice("Nothing new to publish: GitHub already has everything.");
+        return;
+      }
+
+      setNotice(null);
+      setPublishState({ phase: "deploying", commitSha: result.commit });
+      deployAbort.current?.abort();
+      const controller = new AbortController();
+      deployAbort.current = controller;
+      const outcome = siteUrl ? await waitForDeploy(siteUrl, result.commit, controller.signal) : "timeout";
+      if (!controller.signal.aborted) {
+        setPublishState(outcome === "live" ? { phase: "live", commitSha: result.commit } : { phase: "timeout", commitSha: result.commit });
+      }
+    } catch (e) {
+      setPublishState({ phase: "error", message: errorMessage(e) });
     }
   };
 
@@ -529,7 +588,8 @@ export function EditorApp() {
             onProfile={() => setPanel({ kind: "profile", tab: "profile" })}
             onHistory={() => setDialog("history")}
             onDiscard={() => void discard()}
-            onPublish={local ? () => void saveLocally() : openPublish}
+            onSave={() => void saveLocally()}
+            onPublish={openPublish}
           />
           <div aria-hidden="true" className="h-14" />
 
@@ -558,9 +618,10 @@ export function EditorApp() {
             changes={changes}
             commitMessage={message}
             state={publishState}
-            repo={repo}
+            repo={repo ?? localRepo}
             siteUrl={siteUrl}
-            onPublish={() => void publish()}
+            allowEmpty={LOCAL_MODE}
+            onPublish={() => void (LOCAL_MODE ? publishWithGit() : publish())}
             onReloadLatest={() => void reloadLatest()}
           />
           <HistoryDialog open={dialog === "history"} onClose={() => setDialog(null)} load={loadHistory} onRestore={restore} />
