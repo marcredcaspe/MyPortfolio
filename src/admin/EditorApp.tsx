@@ -54,7 +54,8 @@ import {
 /*
  * The editor. Same page as the public site, plus:
  *  - a draft that auto-saves to this browser (localStorage) and picked media (IndexedDB)
- *  - a GitHub token kept only in sessionStorage; without it the editor is view-only
+ *  - a GitHub token kept in sessionStorage, or remembered in this browser (localStorage on the
+ *    editor's own localhost address) if you tick "Remember on this computer"
  *  - in the editor app (`npm run editor`): "Save" writes into this project folder, and "Publish"
  *    saves, commits and pushes with your own git login (no token), so laptop and GitHub always match
  *  - (a GitHub token is only used for Version history)
@@ -80,6 +81,36 @@ function parseRemote(text: string): Portfolio {
     throw new Error(`content/portfolio.json on GitHub doesn't match the schema:\n${formatIssues(result.error)}`);
   }
   return result.data;
+}
+
+/** "Remember on this computer": the token, its repo and expiry, in this browser only. */
+const REMEMBER_KEY = "portfolio.gh-token.remembered";
+interface RememberedToken {
+  token: string;
+  repo: string;
+  expiresAt: string | null;
+}
+function loadRemembered(): RememberedToken | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(REMEMBER_KEY) ?? "null") as RememberedToken | null;
+    return v && typeof v.token === "string" && typeof v.repo === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+function saveRemembered(value: RememberedToken) {
+  try {
+    localStorage.setItem(REMEMBER_KEY, JSON.stringify(value));
+  } catch {
+    /* storage blocked: it just won't be remembered */
+  }
+}
+function forgetRemembered() {
+  try {
+    localStorage.removeItem(REMEMBER_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 const sessionGet = (key: string) => {
@@ -231,8 +262,10 @@ export function EditorApp() {
   const [tokenInfo, setTokenInfo] = useState<{ expiresAt: string | null; checkedAt: number } | null>(null);
   const [checkingToken, setCheckingToken] = useState(false);
   const [githubError, setGithubError] = useState("");
+  const [remembered, setRemembered] = useState(() => loadRemembered() !== null);
 
-  const connect = useCallback(async (tok: string, fullRepo: string, silent = false) => {
+  /** `remember`: keep the token on this computer; leave it out to keep the current choice. */
+  const connect = useCallback(async (tok: string, fullRepo: string, silent = false, remember?: boolean) => {
     const parsed = parseRepo(fullRepo);
     if (!parsed) {
       setConnectError("Enter the repository as owner/name, for example your-username/portfolio.");
@@ -268,14 +301,19 @@ export function EditorApp() {
         }
       }
       // Ask GitHub (through the local editor server) when this token expires.
+      let expiresAt: string | null = null;
       if (LOCAL_MODE) {
         try {
-          const check = await checkToken(tok, ref.owner, ref.repo);
-          setTokenInfo({ expiresAt: check.expiresAt, checkedAt: Date.now() });
+          expiresAt = (await checkToken(tok, ref.owner, ref.repo)).expiresAt;
         } catch {
-          setTokenInfo({ expiresAt: null, checkedAt: Date.now() });
+          /* unknown expiry */
         }
+        setTokenInfo({ expiresAt, checkedAt: Date.now() });
       }
+      const keep = remember ?? loadRemembered() !== null;
+      if (keep) saveRemembered({ token: tok, repo: `${ref.owner}/${ref.repo}`, expiresAt });
+      else forgetRemembered();
+      setRemembered(keep);
       setDialog((d) => (d === "token" ? null : d));
     } catch (e) {
       setConnectError(errorMessage(e));
@@ -284,6 +322,11 @@ export function EditorApp() {
           sessionStorage.removeItem(TOKEN_KEY);
         } catch {
           /* ignore */
+        }
+        // A remembered token that GitHub refuses is useless: forget it.
+        if (loadRemembered()?.token === tok) {
+          forgetRemembered();
+          setRemembered(false);
         }
       }
       if (silent) setDialog("token");
@@ -296,7 +339,15 @@ export function EditorApp() {
   useEffect(() => {
     const tok = sessionGet(TOKEN_KEY);
     const r = detectedRepo();
+    const mem = loadRemembered();
     if (tok && r) void connect(tok, `${r.owner}/${r.repo}`, true);
+    else if (mem && mem.expiresAt && Date.parse(mem.expiresAt) <= Date.now()) {
+      forgetRemembered();
+      setRemembered(false);
+      setNotice(
+        `Your remembered GitHub token expired on ${new Date(mem.expiresAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. Click “Connect GitHub” to add a new one.`,
+      );
+    } else if (mem) void connect(mem.token, mem.repo, true, true);
     else if (LOCAL_MODE)
       setNotice(
         "Edit anything with the pencil, Add and eye buttons, or Profile and Sections in the top bar. Save writes into your project folder; Publish also commits and pushes it to GitHub with your git login.",
@@ -311,8 +362,12 @@ export function EditorApp() {
     } catch {
       /* ignore */
     }
+    forgetRemembered();
+    setRemembered(false);
     setToken(null);
     setTokenInfo(null);
+    forgetRemembered();
+    setRemembered(false);
     setDialog((d) => (d === "github" ? null : d));
     const when = expiredAt ? ` on ${new Date(expiredAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}` : "";
     const why = expiredAt && Date.parse(expiredAt) <= Date.now() ? `Your GitHub token expired${when}.` : "GitHub no longer accepts your token (it expired or was deleted).";
@@ -329,7 +384,11 @@ export function EditorApp() {
       const check = await checkToken(token, repo.owner, repo.repo);
       if (check.status === "invalid") expireToken(tokenInfo?.expiresAt ?? check.expiresAt);
       else if (check.status === "error") setGithubError(`GitHub answered with an error (HTTP ${check.httpStatus ?? "?"}). Try again in a moment.`);
-      else setTokenInfo({ expiresAt: check.expiresAt, checkedAt: Date.now() });
+      else {
+        setTokenInfo({ expiresAt: check.expiresAt, checkedAt: Date.now() });
+        const mem = loadRemembered();
+        if (mem && mem.token === token) saveRemembered({ ...mem, expiresAt: check.expiresAt });
+      }
     } catch (e) {
       setGithubError(errorMessage(e));
     } finally {
@@ -367,7 +426,7 @@ export function EditorApp() {
     setTokenInfo(null);
     setDialog((d) => (d === "github" ? null : d));
     if (!LOCAL_MODE) setPanel(null);
-    setNotice("Disconnected. The token was removed from this tab. Your draft is still saved in this browser.");
+    setNotice("Disconnected. The token was removed from this computer. Your draft is still saved in this browser.");
   };
 
   /* ---------------- Save locally (npm run editor) ---------------- */
@@ -690,7 +749,7 @@ export function EditorApp() {
             initialRepo={initialRepo}
             busy={connecting}
             error={connectError}
-            onConnect={(tok, r) => void connect(tok, r)}
+            onConnect={(tok, r, remember) => void connect(tok, r, false, remember)}
           />
           <PublishDialog
             open={dialog === "publish"}
@@ -713,7 +772,8 @@ export function EditorApp() {
             checking={checkingToken}
             error={githubError || connectError}
             onCheck={() => void checkTokenNow()}
-            onReplace={(tok) => repo && void connect(tok, `${repo.owner}/${repo.repo}`)}
+            remembered={remembered}
+            onReplace={(tok) => repo && void connect(tok, `${repo.owner}/${repo.repo}`, false, remembered)}
             replacing={connecting}
             onDisconnect={disconnect}
           />

@@ -183,12 +183,14 @@ export function TokenDialog({
   initialRepo: string;
   busy: boolean;
   error: string;
-  onConnect: (token: string, repo: string) => void;
+  onConnect: (token: string, repo: string, remember: boolean) => void;
 }) {
   const titleId = useId();
   const tokenId = useId();
+  const rememberId = useId();
   const [repo, setRepo] = useState(initialRepo);
   const [token, setToken] = useState("");
+  const [remember, setRemember] = useState(true);
 
   useEffect(() => {
     if (open) {
@@ -199,7 +201,7 @@ export function TokenDialog({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (token.trim() && repo.trim()) onConnect(token.trim(), repo.trim());
+    if (token.trim() && repo.trim()) onConnect(token.trim(), repo.trim(), remember);
   };
 
   return (
@@ -250,10 +252,26 @@ export function TokenDialog({
             />
             <p id={`${tokenId}-msg`} className="mt-1.5 flex gap-1.5 text-xs text-muted">
               <LuShieldCheck className="mt-px size-3.5 shrink-0 text-success" aria-hidden="true" />
-              Kept only in this browser tab (sessionStorage). It's never saved to the repo, never logged, and is gone when you
-              close the tab.
+              {remember
+                ? "Remembered in this browser on this computer until it expires or you disconnect. Only the editor can read it; it's never saved to the repo or logged."
+                : "Kept only in this browser tab. It's never saved to the repo, never logged, and is gone when you close the tab."}
             </p>
           </div>
+          <label htmlFor={rememberId} className="flex cursor-pointer items-start gap-3 text-sm">
+            <input
+              id={rememberId}
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="mt-0.5 size-4 accent-[var(--accent)]"
+            />
+            <span>
+              <span className="font-medium">Remember on this computer</span>
+              <span className="block text-xs text-muted">
+                Untick on a shared computer: anyone using this browser while the editor runs could publish with it.
+              </span>
+            </span>
+          </label>
           {error && (
             <p role="alert" className="flex gap-2 rounded-2xl border border-danger/40 bg-danger/10 p-3 text-sm">
               <LuTriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
@@ -301,6 +319,7 @@ export function GitHubStatusDialog({
   onReplace,
   replacing,
   onDisconnect,
+  remembered,
 }: {
   open: boolean;
   onClose: () => void;
@@ -313,6 +332,8 @@ export function GitHubStatusDialog({
   onReplace: (token: string) => void;
   replacing: boolean;
   onDisconnect: () => void;
+  /** The token is remembered on this computer (not just this tab). */
+  remembered: boolean;
 }) {
   const titleId = useId();
   const tokenId = useId();
@@ -373,6 +394,11 @@ export function GitHubStatusDialog({
               )}
               {date && <p className="text-muted">Expires on {date}.</p>}
               {checked && <p className="text-muted">Last checked at {checked}.</p>}
+              <p className="text-muted">
+                {remembered
+                  ? "Remembered on this computer. It's forgotten automatically when it expires, or when you disconnect."
+                  : "Kept only in this tab. It's forgotten when you close the tab."}
+              </p>
             </div>
           </div>
 
