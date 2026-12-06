@@ -6,7 +6,7 @@
     "ogImage": "og.png"
   },
   "profile": {
-    "name": "Marc Red Caspe Ralph Bayot",
+    "name": "Marc Red Caspe",
     "headline": "IT Student & Aspiring IT Professional",
     "intro": "I'm an {{school:IT student}} who builds {{web:web apps}}, {{mobile:mobile apps}} and {{ml:machine-learning}} projects.",
     "status": "",
@@ -73,7 +73,7 @@
           ],
           "video": {
             "kind": "file",
-            "src": "media/hollow-pines-gameplay-15s-mxatikp8.mp4"
+            "src": "media/hollow-pines-gameplay-15s-mxbsyx3d.mp4"
           },
           "poster": "media/hollow-pines-poster-mxaqjfzy.png",
           "repoUrl": "https://github.com/marcredcaspe/Game-Development-Project.git",
@@ -118,12 +118,12 @@
           ],
           "video": {
             "kind": "file",
-            "src": "media/phishinghook-preview-final-mxatehqh.mp4"
+            "src": "media/phishinghook-preview-final-mxbt06ee.mp4"
           },
-          "poster": "media/phishing-hook-icon-512-mxateqfm.png",
+          "poster": "media/phishing-hook-icon-512-mxbszqon.png",
           "repoUrl": "https://github.com/marcredcaspe/phishing-hook.git",
           "demoUrl": "",
-          "date": "",
+          "date": "2026-12",
           "featured": false
         },
         {
@@ -381,7 +381,7 @@
     {
       "id": "education",
       "title": "Education",
-      "visible": true,
+      "visible": false,
       "type": "education",
       "items": [
         {
@@ -398,7 +398,7 @@
     {
       "id": "certifications",
       "title": "Certifications",
-      "visible": true,
+      "visible": false,
       "type": "certifications",
       "items": []
     },
