@@ -6,7 +6,7 @@
     "ogImage": "og.png"
   },
   "profile": {
-    "name": "Marc Red Caspe",
+    "name": "Marc Red Caspe Ralph Bayot",
     "headline": "IT Student & Aspiring IT Professional",
     "intro": "I'm an {{school:IT student}} who builds {{web:web apps}}, {{mobile:mobile apps}} and {{ml:machine-learning}} projects.",
     "status": "",
@@ -398,7 +398,7 @@
     {
       "id": "certifications",
       "title": "Certifications",
-      "visible": false,
+      "visible": true,
       "type": "certifications",
       "items": []
     },
