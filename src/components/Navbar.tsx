@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "../lib/cn";
-import { initials } from "../lib/sections";
 import { SPRING_SNAPPY } from "../lib/motion";
 import { ThemeToggle } from "./ThemeToggle";
 import { useActiveSection } from "../lib/hooks";
 
 /*
- * Adapted from 21st.dev "Floating Glassmorphic Navbar with Morphing Pill Indicator"
- * (themeocean). Changes: design-system tokens, theme toggle, follows the sections that
- * actually exist, optional offset for the editor bar, brand monogram from the name.
+ * Menu for phones, tablets and laptops below 1400px: just two small square buttons in the
+ * top-right corner, the light/dark switch and the menu. The menu drops down from the
+ * corner with the section links and "Get in touch". (Wider screens use FloatingNav.)
+ * Link list adapted from 21st.dev "Floating Glassmorphic Navbar with Morphing Pill
+ * Indicator" (themeocean).
  */
 
 export interface NavItem {
@@ -18,8 +19,8 @@ export interface NavItem {
 }
 
 interface NavbarProps {
+  /** Kept for callers; the corner menu shows no name or photo. */
   name: string;
-  /** Photo URL for the brand mark; initials are shown without one. */
   avatar?: string;
   items: NavItem[];
   cta: NavItem | null;
@@ -81,13 +82,12 @@ function NavLinks({ items, active, hovered, layoutId, vertical = false, reduceMo
   );
 }
 
-export function Navbar({ name, avatar, items, cta, belowEditorBar = false }: NavbarProps) {
+export function Navbar({ items, cta, belowEditorBar = false }: NavbarProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const desktopId = useId();
   const mobileId = useId();
   const panelId = useId();
   const reduceMotion = useReducedMotion() ?? false;
@@ -119,7 +119,7 @@ export function Navbar({ name, avatar, items, cta, belowEditorBar = false }: Nav
     const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
-    const wide = window.matchMedia("(min-width: 1280px)");
+    const wide = window.matchMedia("(min-width: 1400px)");
     const onResize = (e: MediaQueryListEvent) => {
       if (e.matches) setOpen(false);
     };
@@ -133,93 +133,57 @@ export function Navbar({ name, avatar, items, cta, belowEditorBar = false }: Nav
     };
   }, [open]);
 
+  const tile = cn(
+    "glass-strong flex size-11 shrink-0 items-center justify-center border border-line text-fg transition-[border-color,box-shadow] duration-300 hover:border-accent",
+    scrolled && "shadow-xl shadow-black/25",
+  );
+
   return (
     <header
       className={cn(
-        "pointer-events-none fixed inset-x-0 z-50 flex justify-center px-3 min-[1400px]:hidden",
-        belowEditorBar ? "top-[4.5rem]" : "top-3 sm:top-4",
+        "pointer-events-none fixed right-3 z-50 sm:right-5 min-[1400px]:hidden",
+        belowEditorBar ? "top-[4.5rem]" : "top-3 sm:top-5",
       )}
     >
       <motion.div
         ref={rootRef}
-        initial={reduceMotion ? false : { y: -28, opacity: 0 }}
+        initial={reduceMotion ? false : { y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26, delay: 0.1 }}
-        className="pointer-events-auto relative w-full max-w-md xl:w-auto xl:max-w-none"
+        className="pointer-events-auto relative"
       >
-        <nav
-          aria-label="Main"
-          className={cn(
-            "glass-strong relative flex items-center justify-between gap-2 px-2 py-2 transition-shadow duration-300 xl:gap-3",
-            scrolled && "shadow-2xl shadow-black/20",
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-accent-text/40 to-transparent"
-          />
-
-          <a
-            href="#top"
-            onClick={() => handleSelect()}
-            aria-label={`${name}: back to top`}
-            className="flex shrink-0 items-center rounded-full p-1 transition-opacity hover:opacity-80"
+        <nav aria-label="Main" className="flex items-center gap-2">
+          <ThemeToggle square={tile} />
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={open ? "Close menu" : "Open menu"}
+            className={cn(tile, open && "border-accent")}
           >
-            <span className="lens flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-fg font-display text-xs font-bold text-white">
-              {avatar ? <img src={avatar} alt="" className="size-full object-cover object-top" /> : initials(name)}
+            <span aria-hidden="true" className="relative block h-3.5 w-5">
+              <span
+                className={cn(
+                  "absolute left-0 block h-0.5 w-5 bg-current transition-all duration-300 motion-reduce:transition-none",
+                  open ? "top-1.5 rotate-45" : "top-0",
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute top-1.5 left-0 block h-0.5 w-5 bg-current transition-all duration-200 motion-reduce:transition-none",
+                  open ? "scale-x-0 opacity-0" : "opacity-100",
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute left-0 block h-0.5 w-5 bg-current transition-all duration-300 motion-reduce:transition-none",
+                  open ? "top-1.5 -rotate-45" : "top-3",
+                )}
+              />
             </span>
-          </a>
-
-          <div className="hidden xl:block">
-            <NavLinks
-              items={items}
-              active={active}
-              hovered={hovered}
-              layoutId={`nav-pill-${desktopId}`}
-              reduceMotion={reduceMotion}
-              onHover={setHovered}
-              onSelect={handleSelect}
-            />
-          </div>
-
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            {cta && (
-              <a href={cta.href} onClick={() => handleSelect()} className="btn btn-primary btn-sm hidden xl:inline-flex">
-                {cta.label}
-              </a>
-            )}
-            <button
-              ref={toggleRef}
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              aria-expanded={open}
-              aria-controls={panelId}
-              aria-label={open ? "Close menu" : "Open menu"}
-              className="relative flex size-10 shrink-0 items-center justify-center rounded-full text-fg transition-colors hover:bg-pill pointer-coarse:size-11 xl:hidden"
-            >
-              <span aria-hidden="true" className="relative block h-3.5 w-5">
-                <span
-                  className={cn(
-                    "absolute left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-300 motion-reduce:transition-none",
-                    open ? "top-1.5 rotate-45" : "top-0",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute top-1.5 left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-200 motion-reduce:transition-none",
-                    open ? "scale-x-0 opacity-0" : "opacity-100",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute left-0 block h-0.5 w-5 rounded-full bg-current transition-all duration-300 motion-reduce:transition-none",
-                    open ? "top-1.5 -rotate-45" : "top-3",
-                  )}
-                />
-              </span>
-            </button>
-          </div>
+          </button>
         </nav>
 
         <AnimatePresence>
@@ -230,8 +194,8 @@ export function Navbar({ name, avatar, items, cta, belowEditorBar = false }: Nav
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
               transition={reduceMotion ? { duration: 0.1 } : SPRING_SNAPPY}
-              style={{ transformOrigin: "top center" }}
-              className="glass-strong absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl p-2 xl:hidden"
+              style={{ transformOrigin: "top right" }}
+              className="glass-strong absolute top-full right-0 mt-2 max-h-[calc(100dvh-7rem)] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto border border-line p-2"
             >
               <NavLinks
                 items={items}

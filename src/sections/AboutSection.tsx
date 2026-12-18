@@ -29,7 +29,7 @@ export function AboutSection({
       aria-labelledby="hero-name"
       className={cn(
         "relative pb-16",
-        first ? "pt-28 min-[1400px]:pt-24" : "pt-16",
+        first ? "pt-20 sm:pt-24" : "pt-16",
         editor && !section.visible && "opacity-55",
       )}
     >

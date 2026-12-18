@@ -65,7 +65,7 @@ export function PortfolioView({ data, belowEditorBar = false }: { data: Portfoli
         <main id="main" tabIndex={-1} className="mx-auto max-w-[76rem] px-5 outline-none sm:px-8 lg:px-10">
           <span id="top" aria-hidden="true" className="block h-0" />
           {!hasAbout && (
-            <div className="pt-28 pb-16 min-[1400px]:pt-24">
+            <div className="pt-20 pb-16 sm:pt-24">
               <Hero {...hero} />
             </div>
           )}
