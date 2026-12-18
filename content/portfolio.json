@@ -57,6 +57,31 @@
       "type": "projects",
       "items": [
         {
+          "visible": true,
+          "id": "project-ad0axy",
+          "title": "CCISense",
+          "description": "A web app that checks a proposed research title against the CCIS research archive of Caraga State University. It combines TF-IDF (shared technical terms) with SBERT (same idea, different words) into one hybrid score, ranks the closest studies, and gives students, faculty and administrators separate views.",
+          "role": "Project Lead and Researcher",
+          "tech": [
+            "Django",
+            "React",
+            "Vite",
+            "MySQL 8",
+            "scikit-learn",
+            "sentence-transformers (SBERT)",
+            "spaCy"
+          ],
+          "video": {
+            "kind": "file",
+            "src": "media/ccisense-demo-mxsz3htb.mp4"
+          },
+          "poster": "media/ccisense-logo-mxsz66oj.png",
+          "repoUrl": "https://github.com/marcredcaspe/Research-Similarity-Detection-App-Using-TF-IDF-variations-and-SBERT.git",
+          "demoUrl": "",
+          "date": "2026-07",
+          "featured": false
+        },
+        {
           "id": "project-t0tyji",
           "visible": true,
           "title": "Hollow Pines",
