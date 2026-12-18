@@ -27,7 +27,7 @@ export function SectionRenderer({
     case "contact":
       return <ContactSection section={section} index={index} data={data} />;
     case "skills":
-      return <SkillsSection section={section} index={index} />;
+      return <SkillsSection section={section} index={index} effects={data.site.effects} />;
     case "projects":
       return <ProjectsSection section={section} index={index} />;
     case "experience":

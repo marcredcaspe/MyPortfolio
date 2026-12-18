@@ -54,13 +54,13 @@ export function ProjectModal({ open, onClose, project }: { open: boolean; onClos
         <div className="space-y-5 p-5 sm:p-7">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <p className="text-2xl font-semibold sm:text-3xl">{project.title || "Untitled project"}</p>
-              {project.date && <span className="font-mono text-sm text-muted">{formatDate(project.date)}</span>}
+              <p className="font-display text-2xl font-bold tracking-[-0.03em] sm:text-4xl">{project.title || "Untitled project"}</p>
+              {project.date && <span className="font-mono text-xs text-muted">{formatDate(project.date)}</span>}
             </div>
             {project.role && <p className="font-medium text-accent-text">{project.role}</p>}
           </div>
 
-          {project.description && <p className="leading-relaxed whitespace-pre-line text-muted">{project.description}</p>}
+          {project.description && <p className="text-[1.0625rem] leading-relaxed whitespace-pre-line text-muted">{project.description}</p>}
 
           {tech.length > 0 && (
             <div>

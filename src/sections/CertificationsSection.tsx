@@ -15,7 +15,7 @@ export function CertificationsSection({ section, index }: { section: SectionOf<"
         items={section.items}
         layout="grid"
         as="ul"
-        className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3"
+        className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
         itemClassName="h-full"
         renderItem={(c) => {
           const Icon = techIconOr(c.issuer, LuAward);

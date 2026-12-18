@@ -58,7 +58,7 @@ function NavLinks({ items, active, hovered, layoutId, vertical = false, reduceMo
               onFocus={() => onHover(item.href)}
               onBlur={() => onHover(null)}
               className={cn(
-                "relative isolate flex items-center rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-200",
+                "relative isolate flex items-center px-3.5 py-2 font-mono text-[0.6875rem] tracking-[0.08em] whitespace-nowrap uppercase transition-colors duration-200",
                 vertical && "min-h-11 px-4 py-3",
                 isHighlighted ? "text-fg" : "text-muted",
               )}
@@ -68,7 +68,7 @@ function NavLinks({ items, active, hovered, layoutId, vertical = false, reduceMo
                   layoutId={layoutId}
                   aria-hidden="true"
                   transition={reduceMotion ? { duration: 0 } : SPRING_SNAPPY}
-                  className="absolute inset-0 -z-10 rounded-full bg-pill"
+                  className="absolute inset-0 -z-10 bg-pill"
                 />
               )}
               {item.label}
@@ -150,7 +150,7 @@ export function Navbar({ name, avatar, items, cta, belowEditorBar = false }: Nav
         <nav
           aria-label="Main"
           className={cn(
-            "glass-strong relative flex items-center justify-between gap-2 rounded-full px-2 py-2 transition-shadow duration-300 xl:gap-3",
+            "glass-strong relative flex items-center justify-between gap-2 px-2 py-2 transition-shadow duration-300 xl:gap-3",
             scrolled && "shadow-2xl shadow-black/20",
           )}
         >
@@ -162,12 +162,12 @@ export function Navbar({ name, avatar, items, cta, belowEditorBar = false }: Nav
           <a
             href="#top"
             onClick={() => handleSelect()}
-            className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-sm font-semibold tracking-tight text-fg transition-opacity hover:opacity-80"
+            aria-label={`${name}: back to top`}
+            className="flex shrink-0 items-center rounded-full p-1 transition-opacity hover:opacity-80"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-accent font-display text-xs font-bold text-white">
+            <span className="lens flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-fg font-display text-xs font-bold text-white">
               {avatar ? <img src={avatar} alt="" className="size-full object-cover object-top" /> : initials(name)}
             </span>
-            <span className="truncate">{name}</span>
           </a>
 
           <div className="hidden xl:block">

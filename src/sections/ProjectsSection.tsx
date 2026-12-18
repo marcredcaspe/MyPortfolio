@@ -20,7 +20,7 @@ export function ProjectsSection({ section, index }: { section: SectionOf<"projec
         items={section.items}
         layout="grid"
         as="ul"
-        className="grid gap-6 md:grid-cols-2"
+        className="grid gap-7 md:grid-cols-2 xl:grid-cols-3"
         itemClassName={(p) => cn("h-full", p.featured && "md:col-span-2")}
         renderItem={(p) => <ProjectCard project={p} />}
       />
@@ -33,7 +33,8 @@ const CARD_TECH = 4;
 
 /**
  * Video preview → "View on GitHub" bar → details. Text is cut to a fixed size so every card has the
- * same shape; "Read full…" opens the whole project in a pop-up. Featured projects go side by side on large screens.
+ * same shape; "Read full…" opens the whole project in a pop-up. Featured projects take two columns.
+ * The card tips back in 3D on hover with a hard red-black shadow.
  */
 export function ProjectCard({ project }: { project: ProjectItem }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +49,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
   return (
     <article
       className={cn(
-        "glass lift spotlight group relative h-full overflow-hidden rounded-3xl",
+        "tilt group relative h-full overflow-hidden border border-line bg-panel",
         project.featured ? "flex flex-col lg:grid lg:grid-cols-[1.35fr_1fr]" : "flex flex-col",
       )}
     >
@@ -62,7 +63,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
                 View on GitHub
               </ExternalLink>
             ) : (
-              editor && <span className="text-sm text-muted">No GitHub link yet</span>
+              editor && <span className="font-mono text-xs text-muted">No GitHub link yet</span>
             )}
             {project.demoUrl && (
               <ExternalLink href={project.demoUrl} className="btn btn-glass btn-sm">
@@ -76,12 +77,12 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
 
       <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h3 className="min-w-0 flex-1 truncate text-xl font-semibold" title={title}>
+          <h3 className="min-w-0 flex-1 truncate font-display text-[1.3rem] font-semibold tracking-[-0.02em]" title={title}>
             {title}
           </h3>
-          {project.date && <span className="shrink-0 font-mono text-xs text-muted">{formatDate(project.date)}</span>}
+          {project.date && <span className="shrink-0 font-mono text-[0.6875rem] text-muted">{formatDate(project.date)}</span>}
         </div>
-        <p className="truncate text-sm font-medium text-accent-text" title={project.role || undefined}>
+        <p className="truncate font-medium text-accent-text" title={project.role || undefined}>
           {project.role || "\u00a0"}
         </p>
         <ClampedText
@@ -104,7 +105,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
                   type="button"
                   onClick={() => setDetails(true)}
                   aria-label={`Show all ${tech.length} technologies for ${title}`}
-                  className="chip text-accent-text hover:border-accent/60"
+                  className="chip border-accent text-accent"
                 >
                   +{hiddenTech} more
                 </button>
@@ -115,7 +116,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
       </div>
 
       {project.featured && (
-        <span className="absolute top-3 left-3 z-[1] inline-flex items-center gap-1 rounded-full bg-gradient-accent px-2.5 py-1 text-xs font-semibold text-white shadow-lg">
+        <span className="absolute top-3 left-3 z-[1] inline-flex items-center gap-1.5 bg-accent px-2.5 py-1.5 font-mono text-[0.625rem] font-medium tracking-[0.1em] text-on-accent uppercase">
           <LuStar className="size-3.5" aria-hidden="true" />
           Featured
         </span>

@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { LuEye, LuEyeOff, LuGlobe, LuGripVertical, LuPencil, LuPlus, LuSettings2, LuTrash2, LuUser } from "react-icons/lu";
+import { LuBox, LuEye, LuEyeOff, LuGlobe, LuGripVertical, LuPencil, LuPlus, LuSettings2, LuTrash2, LuUser } from "react-icons/lu";
 import type { AnyItem, Section } from "../schema/portfolio";
 import { hasItems } from "../schema/constants";
 import { SECTION_META, itemLabel } from "../lib/sections";
@@ -282,6 +282,10 @@ export function HeroToolbar() {
       <button type="button" onClick={() => api.openPanel({ kind: "profile", tab: "profile" })} className="btn btn-primary btn-sm">
         <LuUser className="size-4" aria-hidden="true" />
         Edit profile
+      </button>
+      <button type="button" onClick={() => api.openPanel({ kind: "profile", tab: "look" })} className="btn btn-glass btn-sm">
+        <LuBox className="size-4" aria-hidden="true" />
+        Look & 3D
       </button>
       <button type="button" onClick={() => api.openPanel({ kind: "profile", tab: "site" })} className="btn btn-glass btn-sm">
         <LuGlobe className="size-4" aria-hidden="true" />

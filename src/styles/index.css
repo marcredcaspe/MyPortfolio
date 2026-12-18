@@ -7,66 +7,88 @@
 /* Tokens — see design-system/MASTER.md                                       */
 /* ------------------------------------------------------------------------- */
 
+/* Redshift palette: void black, bone white, signal red, with one cyan micro-accent (red's complement). */
 :root {
   color-scheme: light;
-  --bg: #fbf7f7;
-  --fg: #17141a;
-  --muted: #57535e;
-  --subtle: rgb(23 20 26 / 0.05);
-  --pill: rgb(225 29 72 / 0.1);
-  --line: rgb(23 20 26 / 0.1);
-  --glass: rgb(255 255 255 / 0.72);
-  --glass-strong: rgb(255 255 255 / 0.9);
-  --glass-border: rgb(255 255 255 / 0.7);
-  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 12px 32px -16px rgb(127 29 29 / 0.22);
-  --accent: #e11d48;
-  --accent-text: #be123c;
-  --ring: #be123c;
+  --bg: #f5ede9;
+  --panel: #ffffff;
+  --fg: #1a0b0e;
+  --muted: #6b5450;
+  --subtle: rgb(26 11 14 / 0.04);
+  --pill: rgb(211 23 42 / 0.09);
+  --line: #e4d2cc;
+  --glass: rgb(255 255 255 / 0.82);
+  --glass-strong: rgb(255 255 255 / 0.95);
+  --glass-border: #e4d2cc;
+  --glass-shadow: 0 18px 40px -28px rgb(74 6 13 / 0.35);
+  --accent: #d3172a;
+  --accent-text: #a93425;
+  --on-accent: #ffffff;
+  --deep: #f2d6d9;
+  --cyan: #0f8f80;
+  --ring: #d3172a;
   --danger: #b91c1c;
   --success: #15803d;
   --warning: #a16207;
-  --grad-button: linear-gradient(135deg, #e11d48 0%, #be123c 55%, #881337 100%);
-  --grad-text: linear-gradient(120deg, #e11d48 0%, #be123c 50%, #9f1239 100%);
-  --mesh-1: #fb7185;
-  --mesh-2: #fca5a5;
-  --mesh-3: #fda4af;
-  --mesh-opacity: 0.3;
+  --grad-button: linear-gradient(#d3172a, #d3172a);
+  --grad-text: linear-gradient(120deg, #d3172a 0%, #a93425 100%);
+  --mesh-1: #d3172a;
+  --mesh-2: #b4382b;
+  --mesh-3: #f2d6d9;
+  --mesh-opacity: 0.1;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0a0a0c;
-  --fg: #f5f5f6;
-  --muted: #a8a8b3;
-  --subtle: rgb(255 255 255 / 0.04);
-  --pill: rgb(255 255 255 / 0.08);
-  --line: rgb(255 255 255 / 0.09);
-  --glass: rgb(20 18 23 / 0.7);
-  --glass-strong: rgb(20 18 23 / 0.88);
-  --glass-border: rgb(255 255 255 / 0.08);
-  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -24px rgb(0 0 0 / 0.75);
-  --accent: #e11d48;
-  --accent-text: #ff6b7a;
-  --ring: #ff6b7a;
+  --bg: #0a0607;
+  --panel: #140a0c;
+  --fg: #f3e9e4;
+  --muted: #a8918d;
+  --subtle: rgb(243 233 228 / 0.035);
+  --pill: rgb(255 43 58 / 0.12);
+  --line: #3a1c21;
+  --glass: rgb(20 10 12 / 0.82);
+  --glass-strong: rgb(20 10 12 / 0.95);
+  --glass-border: #3a1c21;
+  --glass-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.85);
+  --accent: #ff2b3a;
+  --accent-text: #ff7a6b;
+  --on-accent: #0a0607;
+  --deep: #4a060d;
+  --cyan: #4ff0d8;
+  --ring: #ff2b3a;
   --danger: #f87171;
   --success: #4ade80;
   --warning: #facc15;
-  --grad-text: linear-gradient(120deg, #ff8a94 0%, #ff4d5e 45%, #e11d48 100%);
-  --mesh-1: #e11d48;
-  --mesh-2: #991b1b;
-  --mesh-3: #7f1d1d;
-  --mesh-opacity: 0.24;
+  --grad-button: linear-gradient(#ff2b3a, #ff2b3a);
+  --grad-text: linear-gradient(120deg, #ff2b3a 0%, #ff7a6b 100%);
+  --mesh-1: #ff2b3a;
+  --mesh-2: #8e0f1c;
+  --mesh-3: #4a060d;
+  --mesh-opacity: 0.22;
 }
 
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-sans: "Familjen Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Unbounded", "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Redshift is square-cornered: every rounded-* step is kept tight. rounded-full stays round. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-deep: var(--deep);
+  --color-cyan: var(--cyan);
+  --color-on-accent: var(--on-accent);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
@@ -101,14 +123,14 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
   ::selection {
-    background: rgb(225 29 72 / 0.35);
+    background: color-mix(in oklab, var(--accent) 40%, transparent);
   }
   [id] {
     scroll-margin-top: 6.5rem;
@@ -177,9 +199,12 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0 1.25rem;
-    border-radius: 9999px;
-    font-size: 0.9375rem;
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     line-height: 1;
     white-space: nowrap;
     transition:
@@ -191,29 +216,33 @@
       opacity 200ms;
   }
   .btn:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: translateY(1px);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
   }
   .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
   .btn-primary {
-    background-image: var(--grad-button);
-    color: #fff;
-    box-shadow: 0 10px 30px -12px rgb(225 29 72 / 0.6);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 4px 4px 0 0 var(--deep);
   }
   .btn-primary:hover:not(:disabled) {
-    box-shadow: 0 14px 36px -12px rgb(225 29 72 / 0.8);
+    box-shadow: 6px 6px 0 0 var(--deep);
   }
   .btn-glass {
-    background-color: var(--glass);
-    border: 1px solid var(--glass-border);
+    background-color: transparent;
+    border: 1px solid var(--line);
     color: var(--fg);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
   }
   .btn-glass:hover:not(:disabled) {
-    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    border-color: var(--accent);
+    color: var(--fg);
   }
   .btn-ghost {
     color: var(--fg);
@@ -231,7 +260,7 @@
   .btn-sm {
     min-height: 2.25rem;
     padding: 0 0.875rem;
-    font-size: 0.875rem;
+    font-size: 0.6875rem;
   }
   @media (pointer: coarse) {
     .btn-sm {
@@ -243,21 +272,25 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    border-radius: 9999px;
+    border-radius: 0;
     border: 1px solid var(--line);
-    background-color: var(--subtle);
+    background-color: transparent;
     padding: 0.25rem 0.625rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     line-height: 1.25rem;
     color: var(--fg);
+    transition: border-color 200ms;
+  }
+  .chip:hover {
+    border-color: var(--accent);
   }
 
   .eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--accent-text);
   }
@@ -282,8 +315,8 @@
   }
   @media (hover: hover) {
     .lift:hover {
-      transform: translateY(-4px);
-      border-color: color-mix(in oklab, var(--accent) 35%, var(--glass-border));
+      transform: translateY(-3px);
+      border-color: var(--accent);
     }
   }
 
@@ -309,26 +342,33 @@
     }
   }
 
-  /* Section heading icon tile: red glow plus a light sweep every few seconds. */
+  /* Section heading icon: a red-outlined diamond with the icon kept upright inside. */
   .section-icon {
-    overflow: hidden;
-    box-shadow:
-      0 6px 18px -6px color-mix(in oklab, var(--accent) 80%, transparent),
-      inset 0 1px 0 rgb(255 255 255 / 0.25);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    transform: rotate(45deg);
+    transition: transform 600ms var(--ease-out-expo), background-color 300ms, color 300ms;
   }
-  .section-icon::after {
-    content: "";
-    position: absolute;
-    inset: -40%;
-    background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%);
-    transform: translateX(-120%);
-    animation: icon-sheen 5.5s var(--ease-out-expo) 1.2s infinite;
+  .section-icon > * {
+    transform: rotate(-45deg);
+  }
+  @media (hover: hover) {
+    *:hover > .section-icon,
+    .section-icon:hover {
+      transform: rotate(135deg);
+      background-color: var(--accent);
+      color: var(--on-accent);
+    }
+    *:hover > .section-icon > *,
+    .section-icon:hover > * {
+      transform: rotate(-135deg);
+    }
   }
 
   /* Form controls used by the editor. */
   .field {
     width: 100%;
-    border-radius: 0.875rem;
+    border-radius: 2px;
     border: 1px solid var(--line);
     background-color: var(--subtle);
     padding: 0.625rem 0.875rem;
@@ -395,7 +435,7 @@
   scroll-margin-top: 9.5rem;
 }
 
-/* Dot-grid texture (editorial accent, inspired by Bryl Lim's site). */
+/* Dot-grid texture. */
 .dots {
   background-image: radial-gradient(circle, color-mix(in oklab, var(--fg) 22%, transparent) 1px, transparent 1.4px);
   background-size: 14px 14px;
@@ -468,17 +508,121 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section-icon::after {
-    animation: none;
-    display: none;
+  .section-icon,
+  .section-icon > * {
+    transition: none;
   }
 }
 
 /* Unlayered so it beats the glass utility's shadow. */
 @media (hover: hover) {
   .spotlight:hover {
+    box-shadow: 10px 10px 0 -1px var(--deep);
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Redshift effects                                                           */
+/* ------------------------------------------------------------------------- */
+
+/* Card that tips back in 3D on hover, with a hard offset shadow. */
+.tilt {
+  transition:
+    transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 550ms,
+    border-color 300ms;
+}
+@media (hover: hover) {
+  .tilt:hover {
+    transform: perspective(1100px) rotateX(3deg) rotateY(-5deg) translateY(-6px);
+    border-color: var(--accent);
     box-shadow:
-      var(--glass-shadow),
-      0 18px 50px -24px color-mix(in oklab, var(--accent) 70%, transparent);
+      16px 18px 0 -2px var(--deep),
+      0 40px 80px -40px color-mix(in oklab, var(--accent) 60%, transparent);
+  }
+}
+
+/* Outline lettering (the last word of the hero name). */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--fg);
+}
+@supports not (-webkit-text-stroke: 1px black) {
+  .text-outline {
+    color: var(--fg);
+  }
+}
+
+/* Perspective grid floor under the hero. */
+.persp-floor {
+  perspective: 520px;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+}
+.persp-floor > div {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(72deg);
+  transform-origin: 50% 100%;
+  opacity: 0.3;
+  background-image:
+    linear-gradient(var(--accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+  background-size: 72px 72px;
+  animation: floor-scroll 6s linear infinite;
+}
+@keyframes floor-scroll {
+  to {
+    background-position: 0 72px;
+  }
+}
+
+/* Spectrum strip: violet to red, with a light sweep. */
+.spectrum {
+  background: linear-gradient(90deg, rgb(115 50 230 / 0.35), rgb(50 190 215 / 0.35) 35%, rgb(240 215 50 / 0.45) 60%, var(--accent));
+}
+.spectrum-sweep {
+  animation: sweep 4.5s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(430%);
+  }
+}
+
+/* Portrait lens behind the photo. */
+.lens {
+  background: radial-gradient(circle at 50% 40%, #ff2b3a 0%, #8e0f1c 55%, #2a0408 100%);
+  box-shadow: 0 0 80px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+/* Big hero name rises in. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt,
+  .tilt:hover {
+    transition: none;
+    transform: none;
+  }
+  .persp-floor > div,
+  .spectrum-sweep,
+  .rise {
+    animation: none;
   }
 }

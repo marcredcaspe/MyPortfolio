@@ -9,17 +9,20 @@ import { SocialIcon, socialLabel } from "./SocialIcon";
 import { ExternalLink } from "./ui";
 
 /*
- * Looping navigation for wide screens: a flat, straight list of section names. The current
- * section is in the middle, big and lit; the others get smaller and fainter with distance.
- * The list wraps around, so the last section (Contact) sits above the first (About).
+ * Looping navigation for wide screens: a flat, straight list of section names down the left
+ * edge. The current section is in the middle, big, lit and marked with a red line; the
+ * others get smaller and fainter with distance. The list wraps around, so the last section
+ * (Contact) sits above the first (About). Top right: theme switch and "Get in touch".
  */
 
-const ROW = 68; // px between wheel slots
+const ROW = 54; // px between wheel slots
 const VISIBLE = 3; // slots shown above and below the selected one
 
 interface FloatingNavProps {
   data: Portfolio;
   items: Array<{ id: string; label: string; type: SectionType }>;
+  cta?: { label: string; href: string } | null;
+  belowEditorBar?: boolean;
 }
 
 /** Signed distance from `center` around a loop of `n` items (shortest way round). */
@@ -31,14 +34,14 @@ function loopDistance(i: number, center: number, n: number): number {
 
 function look(distance: number) {
   const a = Math.abs(distance);
-  if (a === 0) return { scale: 1.22, opacity: 1 };
-  if (a === 1) return { scale: 0.8, opacity: 0.62 };
-  if (a === 2) return { scale: 0.8, opacity: 0.36 };
-  if (a === 3) return { scale: 0.8, opacity: 0.16 };
-  return { scale: 0.8, opacity: 0 };
+  if (a === 0) return { scale: 1.18, opacity: 1 };
+  if (a === 1) return { scale: 0.82, opacity: 0.6 };
+  if (a === 2) return { scale: 0.82, opacity: 0.34 };
+  if (a === 3) return { scale: 0.82, opacity: 0.14 };
+  return { scale: 0.82, opacity: 0 };
 }
 
-export function FloatingNav({ data, items }: FloatingNavProps) {
+export function FloatingNav({ data, items, cta = null, belowEditorBar = false }: FloatingNavProps) {
   const active = useActiveSection(items.map((i) => i.id));
   const reduce = useReducedMotion() ?? false;
   const n = items.length;
@@ -63,7 +66,7 @@ export function FloatingNav({ data, items }: FloatingNavProps) {
     <>
       <nav
         aria-label="Sections"
-        className="pointer-events-none fixed top-1/2 left-10 z-40 hidden h-[78vh] w-[34rem] -translate-y-1/2 min-[1400px]:block"
+        className="pointer-events-none fixed top-1/2 left-8 z-40 hidden h-[72vh] w-[18rem] -translate-y-1/2 min-[1400px]:block"
         style={{
           maskImage: "linear-gradient(transparent, black 18%, black 82%, transparent)",
           WebkitMaskImage: "linear-gradient(transparent, black 18%, black 82%, transparent)",
@@ -92,7 +95,7 @@ export function FloatingNav({ data, items }: FloatingNavProps) {
                   aria-current={selected ? "location" : undefined}
                   tabIndex={shown ? undefined : -1}
                   className={cn(
-                    "group flex items-center gap-3 rounded-2xl py-1 pr-4 font-display text-[2rem] leading-none font-semibold tracking-tight whitespace-nowrap transition-colors",
+                    "group flex items-center gap-2.5 py-1 pr-2 text-[1.25rem] leading-none font-semibold tracking-tight whitespace-nowrap transition-colors",
                     shown ? "pointer-events-auto" : "pointer-events-none",
                     selected ? "text-fg" : "text-muted hover:text-fg",
                   )}
@@ -100,12 +103,12 @@ export function FloatingNav({ data, items }: FloatingNavProps) {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "h-0.5 rounded-full transition-all duration-500",
-                      selected ? "w-10 bg-accent shadow-[0_0_14px_var(--accent)]" : "w-4 bg-line group-hover:w-7 group-hover:bg-muted",
+                      "h-0.5 transition-all duration-500",
+                      selected ? "w-7 bg-accent shadow-[0_0_12px_var(--accent)]" : "w-3 bg-line group-hover:w-5 group-hover:bg-muted",
                     )}
                   />
-                  <Icon className={cn("size-[0.85em] shrink-0", selected && "text-accent-text")} aria-hidden="true" />
-                  <span className={cn(selected && "drop-shadow-[0_0_22px_rgba(225,29,72,0.5)]")}>{item.label}</span>
+                  <Icon className={cn("size-[0.8em] shrink-0", selected && "text-accent")} aria-hidden="true" />
+                  <span className={cn(selected && "drop-shadow-[0_0_18px_color-mix(in_oklab,var(--accent)_45%,transparent)]")}>{item.label}</span>
                 </a>
               </motion.li>
             );
@@ -113,14 +116,27 @@ export function FloatingNav({ data, items }: FloatingNavProps) {
         </ul>
       </nav>
 
-      <div className="fixed bottom-6 left-9 z-40 hidden items-center gap-1 min-[1400px]:flex">
-        <ThemeToggle className="text-muted hover:text-fg" />
+      <div
+        className={cn(
+          "fixed right-8 z-40 hidden items-center gap-3 min-[1400px]:flex",
+          belowEditorBar ? "top-[4.75rem]" : "top-6",
+        )}
+      >
+        <ThemeToggle className="border border-line text-fg hover:border-accent" />
+        {cta && (
+          <a href={cta.href} className="btn btn-primary btn-sm">
+            {cta.label}
+          </a>
+        )}
+      </div>
+
+      <div className="fixed bottom-6 left-7 z-40 hidden items-center gap-1 min-[1400px]:flex">
         {socials.map((s) => (
           <ExternalLink
             key={s.id}
             href={s.url}
             label={socialLabel(s)}
-            className="flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-pill hover:text-fg"
+            className="flex size-10 items-center justify-center text-muted transition-colors hover:bg-pill hover:text-accent"
           >
             <SocialIcon platform={s.platform} className="size-4" />
           </ExternalLink>

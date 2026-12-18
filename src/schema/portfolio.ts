@@ -119,6 +119,15 @@ export const PortfolioSchema = z
       title: text,
       description: text,
       ogImage: text,
+      /** Look & 3D switches. Optional so older content stays valid; a missing switch means on. */
+      effects: z
+        .object({
+          sphere: z.boolean().optional(),
+          floor: z.boolean().optional(),
+          spectrum: z.boolean().optional(),
+          orbit: z.boolean().optional(),
+        })
+        .optional(),
     }),
     profile: z.object({
       name: z.string().min(1, "Your name can't be empty"),

@@ -9,12 +9,12 @@ import { Navbar } from "./Navbar";
 import { FloatingNav } from "./FloatingNav";
 import { useEditor } from "./editor-slot";
 import { useMediaUrl } from "../lib/media";
-import { TechScatter } from "./TechScatter";
 import { ScrollProgress } from "./ScrollProgress";
 
 /**
  * The whole portfolio page, rendered as-is by the public site and inside the editor.
- * Desktop: fixed sidebar + a focused reading column. Phones/tablets: floating top navbar.
+ * Wide screens: the looping section menu on the left and a wide content column.
+ * Phones/tablets: a floating top navbar.
  */
 export function PortfolioView({ data, belowEditorBar = false }: { data: Portfolio; belowEditorBar?: boolean }) {
   const editor = useEditor();
@@ -42,7 +42,7 @@ export function PortfolioView({ data, belowEditorBar = false }: { data: Portfoli
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:rounded-full focus:bg-bg focus:px-4 focus:py-2 focus:text-fg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:bg-bg focus:px-4 focus:py-2 focus:text-fg"
       >
         Skip to content
       </a>
@@ -55,13 +55,17 @@ export function PortfolioView({ data, belowEditorBar = false }: { data: Portfoli
         cta={contact ? { label: "Get in touch", href: `#${contact.id}` } : null}
         belowEditorBar={belowEditorBar}
       />
-      <FloatingNav data={data} items={nav} />
-      <div className="relative min-[1400px]:pl-[26rem]">
-        <TechScatter />
-        <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-5 outline-none sm:px-8">
+      <FloatingNav
+        data={data}
+        items={nav}
+        cta={contact ? { label: "Get in touch", href: `#${contact.id}` } : null}
+        belowEditorBar={belowEditorBar}
+      />
+      <div className="relative overflow-x-clip min-[1400px]:pl-[19rem]">
+        <main id="main" tabIndex={-1} className="mx-auto max-w-[76rem] px-5 outline-none sm:px-8 lg:px-10">
           <span id="top" aria-hidden="true" className="block h-0" />
           {!hasAbout && (
-            <div className="pt-28 pb-10 lg:pt-20">
+            <div className="pt-28 pb-16 min-[1400px]:pt-24">
               <Hero {...hero} />
             </div>
           )}
@@ -79,13 +83,13 @@ export function PortfolioView({ data, belowEditorBar = false }: { data: Portfoli
             );
           })}
         </main>
-        <footer className="mx-auto mt-8 max-w-3xl px-5 pb-10 sm:px-8">
-          <div className="flex flex-col items-center justify-between gap-4 border-t border-line pt-6 font-mono text-xs text-muted sm:flex-row">
+        <footer className="mx-auto mt-8 max-w-[76rem] px-5 pb-10 sm:px-8 lg:px-10">
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-line pt-6 font-mono text-[0.6875rem] tracking-[0.04em] text-muted sm:flex-row">
             <p>
               Copyright © {new Date().getFullYear()} {data.profile.name}. All rights reserved.
             </p>
-            <a href="#top" className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-colors hover:text-fg">
-              back to top
+            <a href="#top" className="inline-flex min-h-11 items-center gap-1.5 px-2 tracking-[0.1em] uppercase transition-colors hover:text-accent">
+              Back to top
               <LuArrowUp className="size-3.5" aria-hidden="true" />
             </a>
           </div>

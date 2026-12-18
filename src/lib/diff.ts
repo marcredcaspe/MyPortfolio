@@ -1,5 +1,5 @@
 import type { AnyItem, ItemSection, Portfolio, Social, Video } from "../schema/portfolio";
-import { hasItems } from "../schema/constants";
+import { EFFECTS, effectOn, hasItems } from "../schema/constants";
 import {
   CONTACT_LABELS,
   FIELD_LABELS,
@@ -61,6 +61,13 @@ export function diffPortfolio(prev: Portfolio, next: Portfolio, options: DiffOpt
   }
 
   diffFields(prev.site, next.site, SITE_LABELS, "Site settings", out);
+  for (const e of EFFECTS) {
+    const before = effectOn(prev.site.effects, e.key);
+    const after = effectOn(next.site.effects, e.key);
+    if (before !== after) {
+      out.push({ kind: after ? "shown" : "hidden", area: "Look & 3D", summary: `${after ? "Turned on" : "Turned off"} ${e.label}`, details: [] });
+    }
+  }
   diffFields(prev.profile, next.profile, PROFILE_LABELS, "Profile", out);
   diffFields(
     { message: prev.contact.message, email: prev.contact.email, phone: prev.contact.phone },

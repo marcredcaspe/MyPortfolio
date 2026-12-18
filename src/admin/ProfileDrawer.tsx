@@ -5,7 +5,7 @@ import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalList
 import { CSS } from "@dnd-kit/utilities";
 import { LuGripVertical, LuPlus, LuTrash2 } from "react-icons/lu";
 import type { Portfolio, Social, SocialPlatform } from "../schema/portfolio";
-import { SOCIAL_PLATFORMS } from "../schema/constants";
+import { EFFECTS, SOCIAL_PLATFORMS, effectOn, type EffectKey } from "../schema/constants";
 import { PLATFORM_LABELS } from "../lib/sections";
 import { newId } from "../lib/draft";
 import { cn } from "../lib/cn";
@@ -17,11 +17,12 @@ import { SelectField, Switch, TextAreaField, TextField } from "./forms";
 import { FileOrUrlField } from "./MediaField";
 import { iconButtonClass } from "./editables";
 
-type Tab = "profile" | "contact" | "site";
+type Tab = "profile" | "contact" | "site" | "look";
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "profile", label: "Profile" },
   { id: "contact", label: "Contact & socials" },
+  { id: "look", label: "Look & 3D" },
   { id: "site", label: "SEO & preview" },
 ];
 
@@ -136,6 +137,23 @@ export function ProfileDrawer({ open, tab }: { open: boolean; tab: Tab }) {
               help="Optional. Leave empty to keep it private."
             />
             <SocialsEditor socials={d.contact.socials} />
+          </>
+        )}
+
+        {current === "look" && (
+          <>
+            <p className="text-sm text-muted">
+              Switch the moving 3D pieces on or off. They already stay still for visitors who ask their device for reduced motion.
+            </p>
+            {EFFECTS.map((e) => (
+              <Switch
+                key={e.key}
+                label={e.label}
+                help={e.help}
+                checked={effectOn(d.site.effects, e.key)}
+                onChange={(on) => set((x) => setEffect(x, e.key, on))}
+              />
+            ))}
           </>
         )}
 
@@ -277,4 +295,13 @@ function SocialRow({ social }: { social: Social }) {
       </div>
     </li>
   );
+}
+
+/** On is the default, so switching an effect back on removes it from your content. */
+function setEffect(draft: Portfolio, key: EffectKey, on: boolean) {
+  const next = { ...(draft.site.effects ?? {}) };
+  if (on) delete next[key];
+  else next[key] = false;
+  if (Object.keys(next).length === 0) delete draft.site.effects;
+  else draft.site.effects = next;
 }

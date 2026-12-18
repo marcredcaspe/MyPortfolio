@@ -93,7 +93,7 @@ export function ClampedText({
         hidden={cut === null}
         onClick={onMore}
         aria-label={moreLabel}
-        className="inline font-semibold whitespace-nowrap text-accent-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+        className="inline font-semibold whitespace-nowrap text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
       >
         Read full…
       </button>

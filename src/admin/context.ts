@@ -6,7 +6,7 @@ export type Panel =
   | { kind: "item"; sectionId: string; itemId: string }
   /** A new item being filled in. It only joins the draft when you press Enter / "Add". */
   | { kind: "new-item"; sectionId: string; item: AnyItem }
-  | { kind: "profile"; tab: "profile" | "contact" | "site" }
+  | { kind: "profile"; tab: "profile" | "contact" | "site" | "look" }
   | { kind: "sections"; focus?: string };
 
 export type DialogKind = "token" | "github" | "publish" | "history" | "discard" | "custom-section";
