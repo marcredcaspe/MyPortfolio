@@ -364,7 +364,7 @@
     {
       "id": "education",
       "title": "Education",
-      "visible": false,
+      "visible": true,
       "type": "education",
       "items": [
         {
