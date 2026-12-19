@@ -58,7 +58,30 @@
       "items": [
         {
           "visible": true,
+          "id": "project-u7vyij",
+          "title": "PlushQuest",
+          "description": "a cozy daily-goals app for Android where your habits become patches on a quilt. You pick a plushie buddy (PotPot, MaeMae, KlyKly or ChiChi), add daily habits or goals with deadlines, and each one you finish sews a patch and earns points and coins. Your plushie cheers when you keep up and gets sad (or grumpy, for PotPot) when you miss a day. Points move you up seven fabric ranks, from Cotton to Golden Plush, each with its own rewards. Coins buy outfits from 15 accessories, worn several at a time. A home-screen widget shows today's progress, and the app icon changes to match your plushie. It comes in two versions: an online one with accounts and a server, and an Offline Version that keeps everything on the phone.",
+          "role": "Full Stack Developer",
+          "tech": [
+            "React Native + Expo (TypeScript)",
+            "Supabase",
+            "SQLite",
+            "Jetpack Compose",
+            "EAS Build and EAS Update"
+          ],
+          "video": {
+            "kind": "file",
+            "src": "media/plushquest-preview-mxu0rks5.mp4"
+          },
+          "poster": "media/plushquest-poster-mxu0rqix.png",
+          "repoUrl": "https://github.com/marcredcaspe/PlushQuest.git",
+          "demoUrl": "",
+          "date": "2026-12",
+          "featured": false
+        },
+        {
           "id": "project-ad0axy",
+          "visible": true,
           "title": "CCISense",
           "description": "A web app that checks a proposed research title against the CCIS research archive of Caraga State University. It combines TF-IDF (shared technical terms) with SBERT (same idea, different words) into one hybrid score, ranks the closest studies, and gives students, faculty and administrators separate views.",
           "role": "Project Lead and Researcher",
