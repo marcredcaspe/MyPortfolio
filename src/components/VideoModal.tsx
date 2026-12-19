@@ -2,17 +2,13 @@ import { useId } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 import { SiGithub } from "react-icons/si";
 import type { ProjectItem } from "../schema/portfolio";
-import { playerEmbedUrl } from "../lib/video";
-import { useMediaResolver } from "../lib/media";
 import { Modal } from "./Modal";
+import { FittedPlayer } from "./FittedPlayer";
 import { CloseButton, ExternalLink } from "./ui";
 
-/** Full player with sound, opened by clicking a project's video preview. */
+/** Full player with sound, opened by clicking a project's video preview. Keeps the video's own shape and always fits on screen. */
 export function VideoModal({ open, onClose, project }: { open: boolean; onClose: () => void; project: ProjectItem }) {
   const titleId = useId();
-  const resolve = useMediaResolver();
-  const video = project.video;
-  const embed = video && video.kind !== "file" ? playerEmbedUrl(video) : null;
 
   return (
     <Modal open={open} onClose={onClose} labelledBy={titleId} size="xl">
@@ -22,29 +18,8 @@ export function VideoModal({ open, onClose, project }: { open: boolean; onClose:
         </h2>
         <CloseButton onClick={onClose} label="Close video" />
       </div>
-      <div className="aspect-video w-full bg-black">
-        {video?.kind === "file" ? (
-          <video
-            src={resolve(video.src)}
-            poster={project.poster ? resolve(project.poster) : undefined}
-            controls
-            autoPlay
-            playsInline
-            className="size-full"
-          />
-        ) : embed ? (
-          <iframe
-            src={embed}
-            title={`${project.title} video`}
-            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-            allowFullScreen
-            className="size-full border-0"
-          />
-        ) : (
-          <p className="flex size-full items-center justify-center p-6 text-center text-white/80">
-            This video link couldn't be loaded.
-          </p>
-        )}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <FittedPlayer project={project} autoPlay maxHeight="calc(100dvh - 10rem)" />
       </div>
       {(project.repoUrl || project.demoUrl) && (
         <div className="flex flex-wrap gap-2 px-5 py-4">

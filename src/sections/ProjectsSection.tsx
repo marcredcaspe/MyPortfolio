@@ -34,8 +34,13 @@ const CARD_TECH = 4;
 /**
  * Video preview → "View on GitHub" bar → details. Text is cut to a fixed size so every card has the
  * same shape; "Read full…" opens the whole project in a pop-up. Featured projects take two columns.
- * The card tips back in 3D on hover with a hard red-black shadow.
+ * The card tips back in 3D on hover with a hard red-black shadow. Clicking anywhere on the
+ * card (except its buttons and links) expands it into the full project pop-up; keyboard
+ * users get the same through the title, which is a button.
  */
+
+/** Clicks on these inside a card keep their own job instead of expanding the card. */
+const OWN_CLICK = "a, button, input, textarea, select, label, video, iframe, [role='button'], [data-no-expand]";
 export function ProjectCard({ project }: { project: ProjectItem }) {
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState(false);
@@ -48,8 +53,14 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
 
   return (
     <article
+      onClick={(e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest(OWN_CLICK)) return;
+        if (window.getSelection()?.toString()) return; // they were selecting text
+        setDetails(true);
+      }}
       className={cn(
-        "tilt group relative h-full overflow-hidden border border-line bg-panel",
+        "tilt group relative h-full cursor-pointer overflow-hidden border border-line bg-panel",
         project.featured ? "flex flex-col lg:grid lg:grid-cols-[1.35fr_1fr]" : "flex flex-col",
       )}
     >
@@ -77,8 +88,16 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
 
       <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h3 className="min-w-0 flex-1 truncate font-display text-[1.3rem] font-semibold tracking-[-0.02em]" title={title}>
-            {title}
+          <h3 className="min-w-0 flex-1 font-display text-[1.3rem] font-semibold tracking-[-0.02em]">
+            <button
+              type="button"
+              onClick={() => setDetails(true)}
+              title={title}
+              aria-label={`Open the full ${title} project`}
+              className="block max-w-full truncate text-left transition-colors hover:text-accent"
+            >
+              {title}
+            </button>
           </h3>
           {project.date && <span className="shrink-0 font-mono text-[0.6875rem] text-muted">{formatDate(project.date)}</span>}
         </div>

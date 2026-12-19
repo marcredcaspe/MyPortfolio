@@ -6,6 +6,7 @@ import { playerEmbedUrl } from "../lib/video";
 import { useMediaResolver } from "../lib/media";
 import { formatDate } from "../lib/sections";
 import { Modal } from "./Modal";
+import { FittedPlayer } from "./FittedPlayer";
 import { CloseButton, ExternalLink } from "./ui";
 
 /** The whole project in one large pop-up: video (with sound), full description, full tech list, links. */
@@ -26,27 +27,8 @@ export function ProjectModal({ open, onClose, project }: { open: boolean; onClos
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {video?.kind === "file" ? (
-          <div className="aspect-video w-full bg-black">
-            <video
-              src={resolve(video.src)}
-              poster={project.poster ? resolve(project.poster) : undefined}
-              controls
-              playsInline
-              preload="metadata"
-              className="size-full"
-            />
-          </div>
-        ) : embed ? (
-          <div className="aspect-video w-full bg-black">
-            <iframe
-              src={embed}
-              title={`${project.title} video`}
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-              allowFullScreen
-              className="size-full border-0"
-            />
-          </div>
+        {video && (video.kind === "file" || embed) ? (
+          <FittedPlayer project={project} maxHeight="min(70dvh, calc(100dvh - 9rem))" />
         ) : project.poster ? (
           <img src={resolve(project.poster)} alt="" className="max-h-[50vh] w-full bg-black object-contain" />
         ) : null}

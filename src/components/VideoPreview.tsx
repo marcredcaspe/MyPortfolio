@@ -9,7 +9,7 @@ import { cn } from "../lib/cn";
 
 /*
  * Muted preview that loops the first 5 seconds of the video, on hover (mouse) or while in
- * view (touch screens). Clicking opens the full player with sound. Never autoplays under
+ * view (touch screens). The whole frame is shown (no cropping), whatever the video's shape. Clicking opens the full player with sound. Never autoplays under
  * reduced motion. Google Drive can't autoplay muted, so Drive videos show the poster until
  * clicked. Projects without a video show a placeholder.
  */
@@ -61,13 +61,17 @@ export function VideoPreview({ project, onOpen }: { project: ProjectItem; onOpen
       onPointerLeave={() => setHovered(false)}
     >
       {poster ? (
-        <img
-          src={poster}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-        />
+        <>
+          {/* Blurred fill behind, so a tall or square poster isn't cropped and the frame isn't empty. */}
+          <img src={poster} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
+          <img
+            src={poster}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          />
+        </>
       ) : (
         <PosterPlaceholder hasVideo={!!video} />
       )}
@@ -95,7 +99,7 @@ export function VideoPreview({ project, onOpen }: { project: ProjectItem; onOpen
             void el.play().catch(() => undefined);
           }}
           className={cn(
-            "absolute inset-0 size-full object-cover transition-opacity duration-500",
+            "absolute inset-0 size-full object-contain transition-opacity duration-500",
             active && playing ? "opacity-100" : "opacity-0",
           )}
         />
